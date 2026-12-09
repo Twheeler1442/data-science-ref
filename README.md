@@ -29,12 +29,15 @@ It is built for phones too: the top tabs become a bottom bar and every lesson, l
 
 ## Run it
 
-Open the live site, or run it locally from a clone:
+From a clone:
 
 ```bash
 python -m http.server 8000
 # then open http://localhost:8000
 ```
+
+To host it, turn on GitHub Pages for this repository (Settings, Pages, deploy from the `main` branch, root folder).
+The repo is already set up for it, including the `.nojekyll` file.
 
 It has to be served over HTTP (not opened as a file) because the lessons load `data/content.json` and the SQL engine
 with `fetch`.
