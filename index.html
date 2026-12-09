@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Field Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#home" aria-label="Field Guide home"><span class="mark" aria-hidden="true">FG</span><span class="bname">Data Field Guide</span></a>
+  <div class="searchbox">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="q" type="search" placeholder="Search SQL, pandas, XLOOKUP, boosting…" autocomplete="off" aria-label="Search the guide">
+    <kbd>/</kbd>
+    <div id="results" class="results" role="listbox" hidden></div>
+  </div>
+  <nav class="tabs" aria-label="Main">
+    <a href="#learn" data-tab="learn">Learn</a>
+    <a href="#labs" data-tab="labs">Labs</a>
+    <a href="#cases" data-tab="cases">Cases</a>
+    <a href="#practice" data-tab="practice">Practice</a>
+    <a href="#interview" data-tab="interview">Interview</a>
+    <a href="#progress" data-tab="progress">Progress</a>
+  </nav>
+</header>
+<main id="view" tabindex="-1"><div class="loading">Loading the guide…</div></main>
+<nav class="bottombar" aria-label="Main">
+  <a href="#home" data-tab="home"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7v9h-6v-6H9v6H3z"/></svg>Home</a>
+  <a href="#learn" data-tab="learn"><svg viewBox="0 0 24 24"><path d="M4 5h7a3 3 0 0 1 3 3v12a3 3 0 0 0-3-3H4zM20 5h-4a3 3 0 0 0-2 1"/></svg>Learn</a>
+  <a href="#labs" data-tab="labs"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/></svg>Labs</a>
+  <a href="#cases" data-tab="cases"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/></svg>Cases</a>
+  <a href="#practice" data-tab="practice"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="m8 12 3 3 5-6"/></svg>Practice</a>
+  <a href="#interview" data-tab="interview"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/></svg>Interview</a>
+</nav>
+<div id="drawer" class="drawer" hidden>
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div class="drawer-head"><h2 id="drawer-title">Ask Claude</h2><button class="icon" id="drawer-close" aria-label="Close">✕</button></div>
+    <div id="drawer-body"></div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+<script src="engine.js"></script>
+<script src="labs.js"></script>
+<script src="lessons.js"></script>
+<script src="lessons-viz.js"></script>
+<script src="lessons-sql.js"></script>
+<script src="lessons-sql2.js"></script>
+<script src="lessons-sql3.js"></script>
+<script src="lessons-sql4.js"></script>
+<script src="lessons-py.js"></script>
+<script src="lessons-excel.js"></script>
+<script src="lessons-stats.js"></script>
+<script src="lessons-ml.js"></script>
+<script src="cases.js"></script>
+<script src="practice.js"></script>
+<script src="interview.js"></script>
+</body>
+</html>
