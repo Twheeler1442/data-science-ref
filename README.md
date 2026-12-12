@@ -6,6 +6,17 @@ Learn data science by running experiments in your browser. Start with a SQL quer
 
 [![Interactive home page with a noise slider and fitted regression line](screenshots/desktop-home.webp)](https://twheeler1442.github.io/data-science-ref/)
 
+## Follow a walkthrough
+
+Every lab has a **Walkthrough** with a question to investigate, a setting to change and a worked example tied to your current results. Use **All steps** to jump to a topic or **Hide** to explore on your own. Example buttons change the real lab controls. **Find control** takes you to a setting and **↑ Walkthrough** brings you back.
+
+Start with [one neuron](https://twheeler1442.github.io/data-science-ref/#lab-neuron-step) or open the [17-step network builder](https://twheeler1442.github.io/data-science-ref/#lab-network-builder).
+
+- In step 2, toggle the input variables. Compare the reasons to include each one. The simulated noise column gives you a way to test whether a new variable actually helps.
+- In step 7, choose any layer and neuron. Multiply each input by its weight, add the bias and check the activation. Switch to the output layer to see how the network gets its probability.
+- In step 15, train one epoch. Check the last mini-batch’s gradient and the exact weight change. Compare Adam with SGD using the same starting settings. Changing the model setup resets training.
+- In steps 16 and 17, use validation loss to decide when to stop, then score the reserved test rows.
+
 ## Try one experiment
 
 Open [the live lab catalog](https://twheeler1442.github.io/data-science-ref/#labs) and follow these steps.
@@ -31,7 +42,7 @@ On a phone, **Data** opens the cohort controls and **Edit** opens variables and 
 | | |
 |---|---|
 | ![Welch test with shaded tails and confidence interval](screenshots/desktop-welch.webp) | ![SQLite feature exercise](screenshots/desktop-sql-features.webp) |
-| ![Network training and validation losses](screenshots/desktop-network-builder.webp) | ![Original two-moons simulation](screenshots/desktop-lab-neural-net.webp) |
+| ![Tracing the input products, bias and activation of a neuron](screenshots/desktop-network-builder.webp) | ![Original two-moons simulation](screenshots/desktop-lab-neural-net.webp) |
 
 ## Data and interpretation
 
@@ -125,6 +136,7 @@ For the optional browser suite, start the HTTP server above and run these comman
 npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node tests/browser.cjs
+node tests/walkthroughs.cjs
 ```
 
 ## License

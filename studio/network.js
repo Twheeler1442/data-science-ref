@@ -74,13 +74,16 @@
         if (l) delta = prev.map((e, j) => e * derivative(input[j]));
       }
     }
-    let t = 0;
+    let t = 0,
+      lastUpdate;
     function apply(n, { optimizer, lr, penalty }) {
       t++;
       for (const layer of layers)
         for (const u of layer)
           for (let j = 0; j < u.w.length; j++) {
-            let g = u.grad[j] / n + (j === u.w.length - 1 ? 0 : penalty * u.w[j]);
+            const dataGrad = u.grad[j] / n,
+              before = u.w[j];
+            let g = dataGrad + (j === u.w.length - 1 ? 0 : penalty * before);
             u.grad[j] = 0;
             if (optimizer === "adam") {
               u.m[j] = 0.9 * u.m[j] + 0.1 * g;
@@ -88,9 +91,21 @@
               g = u.m[j] / (1 - 0.9 ** t) / (Math.sqrt(u.v[j] / (1 - 0.999 ** t)) + 1e-8);
             }
             u.w[j] -= lr * g;
+            // Keep only the latest mini-batch update of the first connection.
+            if (u === layers[0][0] && j === 0)
+              lastUpdate = { t, n, before, dataGrad, direction: g, after: u.w[j] };
           }
     }
-    return { layers, forward, predict, accumulate, apply };
+    return {
+      layers,
+      forward,
+      predict,
+      accumulate,
+      apply,
+      get lastUpdate() {
+        return lastUpdate;
+      },
+    };
   }
   function training(d, s) {
     const idx = L.split(d, s),
@@ -208,7 +223,7 @@
     },
     compute(c) {
       const { s, d } = c,
-        a = L.design(d, s),
+        a = (c.design = L.design(d, s)),
         i = s.row - 1,
         y = a.y[i],
         x = [...a.X[i], 1],

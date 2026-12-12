@@ -278,7 +278,7 @@
           ? lab.id === "sql-features"
             ? `<a href="#lab-ridge" class="btn pri sm">Use in a regression →</a>`
             : L.nextLab(lab)
-          : btn("next-sql", "Next step →", "pri");
+          : btn("next-sql", "Next query →", "pri");
         status = `<div class="exp-try"><b>${last ? "Lab completed ✓" : "Correct ✓"}</b> ${esc(c.tasks[s.index][4])}<div class="row">${action}</div></div>`;
         $$(".exp-sql-nav button", out)[s.index].textContent = `✓ ${c.tasks[s.index][0]}`;
       } else if (verdict) {
@@ -287,6 +287,7 @@
           detail("Inspect the expected output", F.sql.table(expected, 8));
       }
       box.innerHTML = status + F.sql.table(result, 40);
+      c.updateGuide?.();
     };
     worker.postMessage({ rows: d.rows, events: d.events, sql, solution: check ? c.tasks[s.index][3] : null });
   }

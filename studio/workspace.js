@@ -126,6 +126,7 @@
     const { out, lab } = ctx;
     const opened = $$("details[open] > summary", out).map((s) => s.textContent);
     const result = lab.compute(ctx);
+    ctx.result = result;
     ctx.question = result.quiz;
     if (result.warning) {
       out.innerHTML = note(result.warning);
@@ -188,7 +189,11 @@
       <div class="exp-grid"><aside class="exp-panel exp-settings" id="exp-config"></aside><div class="exp-results"></div></div>`;
     const controls = (ctx.controls = $(".exp-settings", root)),
       out = (ctx.out = $(".exp-results", root));
-    ctx.draw = () => (lab.draw ? lab.draw(ctx) : readout(ctx));
+    ctx.draw = () => {
+      if (lab.draw) lab.draw(ctx);
+      else readout(ctx);
+      ctx.updateGuide?.();
+    };
     ctx.inputs = () => {
       controls.innerHTML =
         `<div class="exp-spread"><h2>${lab.part === "sql" ? "Query setup" : "Experiment setup"}</h2><span class="exp-live">Live</span></div>` +
@@ -269,6 +274,7 @@
       else if (key) lab.action?.(ctx, key, button);
     };
     ctx.refresh();
+    L.mountGuide(ctx);
   }
   Object.assign(L, {
     options,

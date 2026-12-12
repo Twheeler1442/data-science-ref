@@ -278,6 +278,7 @@ reg({
     const lamV = () => (lam === 0 ? 0 : 10 ** (lam - 6));
     let model;
     const fitAll = () => { model = polyFit(tr.x, tr.y, deg, lamV()); };
+    root.readGuide = () => ({ x: te.x[0], y: te.y[0], prediction: model(te.x[0]), lambda: lamV() });
     const main = canvasIn($("#ofs", root), (st) => {
       const { ctx, W, H } = st; const P = PAL(); ctx.clearRect(0, 0, W, H);
       const X = (x) => 16 + ((x + 1) / 2) * (W - 32), Y = (y) => H / 2 - y * (H / 2 - 20) / 1.8;
@@ -355,6 +356,7 @@ reg({
       $("#gd-lim", root).textContent = (1 / cond).toFixed(3);
       $("#gd-msg", root).innerHTML = L > loss(start) * 1.5 ? '<div class="msg bad">Diverging: the steps overshoot and grow. Lower the learning rate.</div>' : path.length > 30 && L < 1e-3 ? '<div class="msg ok">Converged to the minimum.</div>' : "";
     };
+    root.readGuide = () => ({ w: path.at(-1), gradient: grad(path.at(-1)), vel });
     $("#gds", root).addEventListener("click", (e) => { const r = e.currentTarget.getBoundingClientRect(); const x = ((e.clientX - r.left) / r.width - 0.5) * 2 * R, y = -((e.clientY - r.top) / r.height - 0.5) * 2 * R; start = [x, y]; reset(); });
     bindSlider(root, "gd-lr", (v) => v.toFixed(3), (v) => { lr = v; reset(); });
     bindSlider(root, "gd-m", (v) => v.toFixed(2), (v) => { mom = v; reset(); });
@@ -410,6 +412,7 @@ reg({
       $("#th-profit", root).textContent = (pr < 0 ? "-$" : "$") + Math.abs(Math.round(pr)).toLocaleString(); $("#th-best", root).textContent = bt.toFixed(2) + " ($" + Math.round(bp).toLocaleString() + ")";
       dist.redraw(); roc.redraw();
     };
+    root.readGuide = () => calc(thr);
     bindSlider(root, "th-t", (v) => v.toFixed(2), (v) => { thr = v; draw(); });
     bindSlider(root, "th-p", (v) => (v * 100).toFixed(0) + "%", (v) => { pos = v; draw(); });
     bindSlider(root, "th-s", (v) => v.toFixed(1), (v) => { sep = v; draw(); });
@@ -445,6 +448,12 @@ reg({
     const inertia = () => pts.reduce((s, p) => s + (p.a < 0 ? 0 : (p.x - C[p.a].x) ** 2 + (p.y - C[p.a].y) ** 2), 0);
     const draw = () => { st.redraw(); $("#km-it", root).textContent = iter; $("#km-in", root).textContent = pts.some((p) => p.a >= 0) ? inertia().toFixed(2) : "–"; $("#km-step", root).textContent = phase === "assign" ? "Assign points" : "Move centroids"; };
     const one = () => { if (phase === "assign") { const ch = assign(); phase = "update"; draw(); return ch; } update(); iter++; phase = "assign"; draw(); return 1; };
+    root.readGuide = () => {
+      const p = pts[0], distances = C.map(c => (p.x - c.x) ** 2 + (p.y - c.y) ** 2);
+      const j = distances.indexOf(Math.min(...distances)), group = pts.filter(q => q.a === j);
+      return { p, count: pts.length, j, center: C[j], distance: distances[j], members: group.length,
+        meanX: group.length ? group.reduce((acc,q) => acc + q.x, 0) / group.length : null };
+    };
     $("#km-step", root).addEventListener("click", one);
     $("#km-run", root).addEventListener("click", () => { clearInterval(timer); let guard = 0; timer = setInterval(() => { const ch = one(); if ((phase === "update" && ch === 0) || ++guard > 80) { clearInterval(timer); FG.toast("Converged"); } }, 280); });
     $("#km-init", root).addEventListener("click", () => { seed++; init(); });
@@ -490,6 +499,7 @@ reg({
       $("#dt-tr", root).textContent = (acc(tr, (x, y) => treePred(tree, x, y)) * 100).toFixed(1) + "%"; $("#dt-te", root).textContent = (acc(te, (x, y) => treePred(tree, x, y)) * 100).toFixed(1) + "%"; $("#dt-lv", root).textContent = leaves(tree);
       $("#dt-rules", root).innerHTML = depth <= 3 ? "<b>The tree as rules</b><ul style=\"padding-left:18px;margin:6px 0\">" + rules(tree, "", []).map((r) => '<li class="mono" style="font-size:12.5px">' + esc(r) + "</li>").join("") + "</ul>" : "";
     };
+    root.readGuide = () => tree;
     bindSlider(root, "dt-d", (v) => v, (v) => { depth = v; update(); });
     bindSlider(root, "dt-m", (v) => v, (v) => { minLeaf = v; update(); });
     bindSlider(root, "dt-n", (v) => v.toFixed(2), (v) => { noise = v; gen(); update(); });
@@ -575,6 +585,10 @@ reg({
     });
     const show = () => { main.redraw(); curve.redraw(); const h = hist[M - 1]; $("#bs-tr", root).textContent = h[0].toFixed(3); $("#bs-va", root).textContent = h[1].toFixed(3); let b = 0; hist.forEach((x, i) => { if (x[1] < hist[b][1]) b = i; }); $("#bs-best", root).textContent = b + 1; };
     const full = () => { train(); show(); };
+    root.readGuide = () => {
+      const x = D.tr.xs[0], y = D.tr.ys[0];
+      return { x, y, base: stages.base, previous: predict(x, M - 1), correction: stages.trees[M - 1](x), current: predict(x, M) };
+    };
     bindSlider(root, "bs-m", (v) => v, (v) => { M = v; show(); });
     bindSlider(root, "bs-lr", (v) => v.toFixed(2), (v) => { lr = v; full(); });
     bindSlider(root, "bs-d", (v) => v, (v) => { depth = v; full(); });
@@ -616,13 +630,22 @@ reg({
       net.forEach((L, li) => { const S = adam[li]; L.W.forEach((r, j) => r.forEach((_, i) => { const g = gW[li][j][i] / n; S.mW[j][i] = b1 * S.mW[j][i] + (1 - b1) * g; S.vW[j][i] = b2 * S.vW[j][i] + (1 - b2) * g * g; r[i] -= (lr * (S.mW[j][i] / (1 - b1 ** t))) / (Math.sqrt(S.vW[j][i] / (1 - b2 ** t)) + 1e-8); })); L.b.forEach((_, j) => { const g = gb[li][j] / n; S.mb[j] = b1 * S.mb[j] + (1 - b1) * g; S.vb[j] = b2 * S.vb[j] + (1 - b2) * g * g; L.b[j] -= (lr * (S.mb[j] / (1 - b1 ** t))) / (Math.sqrt(S.vb[j] / (1 - b2 ** t)) + 1e-8); }); });
       epoch++; lossH.push(loss / n);
     };
-    root.innerHTML = '<div class="lab"><div style="display:grid;gap:12px"><div class="stage" id="nns" style="min-height:380px"></div><div class="stage" id="nnl" style="min-height:120px"></div></div><div class="ctrl">' + slider("nn-h", "Hidden units per layer", 1, 16, 1, H1) + slider("nn-l", "Hidden layers", 1, 3, 1, layers) + slider("nn-lr", "Learning rate (Adam)", 0.002, 0.1, 0.002, lr, (v) => v.toFixed(3)) + seg("nn-a", [["tanh", "tanh"], ["relu", "ReLU"], ["sigmoid", "sigmoid"]], act) + '<div class="row"><button class="btn pri" id="nn-go">Train</button><button class="btn" id="nn-reset">Reset weights</button></div><div class="stats">' + stat("nn-ep", "epochs") + stat("nn-loss", "log loss") + stat("nn-te", "test accuracy") + '</div><div class="explain"><p>One hidden unit can only draw a straight-ish line. Add units and layers and the network bends the boundary around the moons. Each epoch runs a forward pass, backpropagates the log-loss gradient to every weight, and takes an Adam step.</p></div></div></div>';
+    root.innerHTML = '<div class="lab"><div style="display:grid;gap:12px"><div class="stage" id="nns" style="min-height:380px"></div><div class="stage" id="nnl" style="min-height:120px"></div></div><div class="ctrl">' + slider("nn-h", "Hidden units per layer", 1, 16, 1, H1) + slider("nn-l", "Hidden layers", 1, 3, 1, layers) + slider("nn-lr", "Learning rate (Adam)", 0.002, 0.1, 0.002, lr, (v) => v.toFixed(3)) + seg("nn-a", [["tanh", "tanh"], ["relu", "ReLU"], ["sigmoid", "sigmoid"]], act) + '<div class="row"><button class="btn pri" id="nn-go">Train</button><button class="btn" id="nn-step">+1 epoch</button><button class="btn" id="nn-reset">Reset weights</button></div><div class="stats">' + stat("nn-ep", "epochs") + stat("nn-loss", "log loss") + stat("nn-te", "test accuracy") + '</div><div class="explain"><p>One hidden unit can only draw a straight-ish line. Add units and layers and the network bends the boundary around the moons. Each epoch runs a forward pass, backpropagates the log-loss gradient to every weight, and takes an Adam step.</p></div></div></div>';
     const st = canvasIn($("#nns", root), (s) => { const P = PAL(); s.ctx.clearRect(0, 0, s.W, s.H); paintMap(s, pred, 8); drawPts(s, tr, P); });
     const lc = canvasIn($("#nnl", root), (s) => { const { ctx, W, H } = s; const P = PAL(); ctx.clearRect(0, 0, W, H); if (lossH.length < 2) { ctx.fillStyle = P.muted; ctx.font = "12px Inter"; ctx.fillText("training loss appears here", 10, 20); return; } const mx = Math.max(...lossH); ctx.strokeStyle = P.navy; ctx.lineWidth = 2; ctx.beginPath(); lossH.forEach((v, i) => ctx[i ? "lineTo" : "moveTo"](10 + (i / (lossH.length - 1)) * (W - 20), 10 + (1 - v / mx) * (H - 30))); ctx.stroke(); ctx.fillStyle = P.muted; ctx.font = "12px Inter"; ctx.fillText("training log loss by epoch", 10, H - 6); });
     const show = () => { st.redraw(); lc.redraw(); $("#nn-ep", root).textContent = epoch; $("#nn-loss", root).textContent = lossH.length ? lossH[lossH.length - 1].toFixed(3) : "–"; $("#nn-te", root).textContent = (acc(te, pred) * 100).toFixed(1) + "%"; };
     const loop = () => { if (!running || !root.isConnected) { running = false; return; } for (let i = 0; i < 5; i++) trainEpoch(); show(); if (epoch >= 1500) { running = false; $("#nn-go", root).textContent = "Train"; return; } requestAnimationFrame(loop); };
     $("#nn-go", root).addEventListener("click", (e) => { running = !running; e.target.textContent = running ? "Pause" : "Train"; if (running) loop(); });
     const re = () => { running = false; $("#nn-go", root).textContent = "Train"; t = 0; init(); show(); };
+    root.readGuide = () => {
+      const p = tr[0], values = fwd(p.x, p.y);
+      return { p, values, weights: net[0].W[0], bias: net[0].b[0], act, running };
+    };
+    $("#nn-step", root).addEventListener("click", () => {
+      running = false; $("#nn-go", root).textContent = "Train";
+      if (epoch < 1500) trainEpoch();
+      show();
+    });
     $("#nn-reset", root).addEventListener("click", re);
     bindSlider(root, "nn-h", (v) => v, (v) => { H1 = v; re(); });
     bindSlider(root, "nn-l", (v) => v, (v) => { layers = v; re(); });

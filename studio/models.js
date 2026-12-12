@@ -745,7 +745,8 @@ print(df.groupby(km.labels_)[cols + ["${d.label}"]].mean())`,
           ],
           [
             "Refit and test once",
-            "Fit the chosen pipeline on the entire development set. Use the separate test set to estimate generalization. Fold SD describes variation across folds, not a confidence interval.",
+            "Fit the chosen pipeline on the entire development set. Use the separate test set to estimate generalization. Fold SD describes variation across folds. It does not estimate a confidence interval.",
+            fitted ? lastStep(s, fitted)[2] : `${test.length} untouched test rows`,
           ],
         ],
         tryIt:

@@ -201,3 +201,28 @@ test("every SQL step runs in the bundled SQLite worker and features match ID joi
     assert.match(response.error, /read-only/);
   }
 });
+test("the walkthrough reports the applied gradient, L2 term and Adam or SGD step", () => {
+  for (const optimizer of ["adam", "sgd"]) {
+    const net = L.network([2, 2, 1], "tanh", 41),
+      unit = net.layers[0][0],
+      before = unit.w[0],
+      bias = unit.w.at(-1);
+    net.accumulate([0.8, 1], 1);
+    net.accumulate([-0.5, 0.4], 0);
+    const raw = unit.grad[0] / 2,
+      lr = 0.03,
+      penalty = 0.1;
+    const direction = (g) => (optimizer === "adam" ? g / (Math.abs(g) + 1e-8) : g);
+    const biasChange = lr * direction(unit.grad.at(-1) / 2);
+    net.apply(2, { optimizer, lr, penalty });
+    const u = net.lastUpdate;
+    assert.equal(u.t, 1);
+    assert.equal(u.n, 2);
+    close(u.dataGrad, raw);
+    close(u.before, before);
+    close(u.direction, direction(raw + penalty * before));
+    close(u.after, before - lr * u.direction);
+    close(u.after, unit.w[0]);
+    close(unit.w.at(-1), bias - biasChange);
+  }
+});

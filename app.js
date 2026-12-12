@@ -314,7 +314,7 @@ function renderLab(id) {
   const sec = SEC[l.sec];
   view.innerHTML = '<div class="wrap"><div class="crumb"><a href="#labs">Labs</a><span>' + esc(PART_META[l.part].short) + '</span></div><div class="labhead"><div><h1>' + esc(l.title) + "</h1><p>" + esc(l.blurb) + '</p></div><div class="row">' +
     (sec ? '<a class="btn sm" href="#' + sec.id + '">Read: ' + esc(sec.title) + "</a>" : "") + '<button class="btn sm ai-only" id="labask">Ask Claude</button></div></div><div id="labroot"></div></div>';
-  try { l.render($("#labroot")); } catch (e) { console.error(e); $("#labroot").innerHTML = '<div class="msg bad">This lab hit an error: ' + esc(e.message) + "</div>"; }
+  try { l.render($("#labroot")); FG.studio.mountGuide({ lab: l, root: $("#labroot") }); } catch (e) { console.error(e); $("#labroot").innerHTML = '<div class="msg bad">This lab hit an error: ' + esc(e.message) + "</div>"; }
   $("#labask").addEventListener("click", () => FG.ask({ title: l.title, context: l.blurb + "\n\n" + (sec ? FG.sectionText(sec.id).slice(0, 5000) : ""), starter: "What should I try in this lab to understand the idea best?" }));
   window.scrollTo(0, 0);
 }
