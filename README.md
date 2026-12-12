@@ -1,18 +1,20 @@
 # Data Field Guide
 
+[![Open Full Guide](assets/open-full-guide.svg)](https://twheeler1442.github.io/data-science-ref/)
+
 Learn data science by running experiments in your browser. Start with a SQL query, use its output in a model and check what changed on unseen rows. The guide runs as a static site with no build step, API key or application server.
 
-![Interactive home page with a noise slider and fitted regression line](screenshots/desktop-home.webp)
+[![Interactive home page with a noise slider and fitted regression line](screenshots/desktop-home.webp)](https://twheeler1442.github.io/data-science-ref/)
 
 ## Try one experiment
 
-Start a local server from the repository root with `python -m http.server 8000`. Open [the lab catalog](http://localhost:8000/#labs) in your browser. If you use a hosted copy, choose **Labs** in the top or bottom navigation.
+Open [the live lab catalog](https://twheeler1442.github.io/data-science-ref/#labs) and follow these steps.
 
-1. Open [P-values and the Welch t-test](http://localhost:8000/#lab-welch). Choose **Fiber customers**, 320 rows, seed 42 and revenue. The simulated loyalty-credit group earns about $14.78 less per account over the next quarter. The two-sided p-value is about 0.0922.
+1. Open [P-values and the Welch t-test](https://twheeler1442.github.io/data-science-ref/#lab-welch). Choose **Fiber customers**, 320 rows, seed 42 and revenue. The simulated loyalty-credit group earns about $14.78 less per account over the next quarter. The two-sided p-value is about 0.0922.
 2. **Pin result** and change α from 5% to 10%. The decision changes while the p-value stays fixed. Use the worked calculation to see which terms depend on α. In a real experiment, set α before observing the data.
-3. Open [Build a feature with SQL](http://localhost:8000/#lab-sql-features). Use the same cohort. Aggregate prior events, left join them to the original observations and replace missing history with zero. Each step checks a real SQLite result.
-4. Open [Linear and ridge regression](http://localhost:8000/#lab-ridge). Pin the result and deselect `prior_avg`. Compare test RMSE against both the pinned run and a constant prediction. Expand **Predict a custom row** to edit inputs while keeping the fitted weights fixed.
-5. For a binary outcome, try [model comparison](http://localhost:8000/#lab-validation) or [the neural network builder](http://localhost:8000/#lab-network-builder). Train one epoch at a time, inspect the two loss curves and stop before scoring the separate test set.
+3. Open [Build a feature with SQL](https://twheeler1442.github.io/data-science-ref/#lab-sql-features). Use the same cohort. Aggregate prior events, left join them to the original observations and replace missing history with zero. Each step checks a real SQLite result.
+4. Open [Linear and ridge regression](https://twheeler1442.github.io/data-science-ref/#lab-ridge). Pin the result and deselect `prior_avg`. Compare test RMSE against both the pinned run and a constant prediction. Expand **Predict a custom row** to edit inputs while keeping the fitted weights fixed.
+5. For a binary outcome, try [model comparison](https://twheeler1442.github.io/data-science-ref/#lab-validation) or [the neural network builder](https://twheeler1442.github.io/data-science-ref/#lab-network-builder). Train one epoch at a time, inspect the two loss curves and stop before scoring the separate test set.
 
 On a phone, **Data** opens the cohort controls and **Edit** opens variables and settings. A seed reproduces the synthetic rows. Changing the dataset starts a fresh setup. Resampling keeps compatible choices and clears fitted state. The SQL feature applies to the last verified dataset, seed and row count.
 
@@ -58,13 +60,10 @@ The four generators create 80–1,200 independent simulated observations, a rand
 | Practice | 26 SQL exercises including 12 interview problems, 14 pandas exercises, 109 quiz questions and spaced-repetition flashcards |
 | Interview prep | 60 questions with model answers and a STAR story builder |
 
-## Hosting
+## Run locally
 
-To host it, turn on GitHub Pages for this repository (Settings, Pages, deploy from the `main` branch, root folder).
-The repo is already set up for it, including the `.nojekyll` file.
-
-It has to be served over HTTP (not opened as a file) because the lessons load `data/content.json` and the SQL engine
-with `fetch`.
+From the repository root, run `python -m http.server 8000` and open `http://localhost:8000/`.
+Use a local server so the guide can fetch the lesson data and load the SQLite worker.
 
 The SQL exercises use SQLite, so a few Snowflake features differ (no `QUALIFY`, dates are text; the workbench notes
 the workarounds). The Python workbench downloads Pyodide from jsDelivr the first time you press Run.
