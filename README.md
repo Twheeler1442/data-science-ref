@@ -1,40 +1,64 @@
 # Data Field Guide
 
-An interactive learning site for SQL, Python, Excel, statistics and machine learning, from first SELECT to
-transformers. Everything runs in the browser: a real SQLite database for the SQL exercises, pandas through Pyodide
-for the Python exercises, and live canvas visuals for the labs. No build step and no server code.
+Learn data science by running experiments in your browser. Start with a SQL query, use its output in a model and check what changed on unseen rows. The guide runs as a static site with no build step, API key or application server.
 
-![Home](screenshots/desktop-home.webp)
+![Interactive home page with a noise slider and fitted regression line](screenshots/desktop-home.webp)
 
-## What is in it
+## Try one experiment
 
-| Section | Contents |
-|---|---|
-| **Guided lessons** | 101 step-by-step visual lessons, each ending in something to predict, compute or build: SQL 29, Python 16, Excel 13, Statistics 16, Machine learning 27, tagged beginner to expert |
-| **Reference** | 68 sections across keyboard shortcuts, SQL, Python, Excel and machine learning, with full-text search (press `/`) |
-| **Labs** | 14 hands-on simulations: SQL execution order, join fan-out, NULL logic, window functions, Excel `$` anchoring, XLOOKUP match modes, overfitting and regularization, gradient descent, thresholds and ROC, k-means, decision trees, k-nearest neighbors, gradient boosting, training a neural network |
-| **Case studies** | 8 end-to-end business problems with their own data tables: churn early warning, install date quoting, weekly connects forecast, customer usage segments, network latency alerts, retention offer experiment, support ticket routing, fraudulent sign-ups |
-| **Practice** | SQL workbench (14 core exercises + 12 interview problems, auto-checked against the expected result), Python workbench (14 pandas exercises), a 109-question quiz bank and spaced-repetition flashcards |
-| **Interview prep** | 60 questions across rounds and levels with model answers, a STAR story builder for behavioral rounds |
-| **Progress** | Lessons, sections, exercises and streaks, saved in your browser |
+Start a local server from the repository root with `python -m http.server 8000`. Open [the lab catalog](http://localhost:8000/#labs) in your browser. If you use a hosted copy, choose **Labs** in the top or bottom navigation.
+
+1. Open [P-values and the Welch t-test](http://localhost:8000/#lab-welch). Choose **Fiber customers**, 320 rows, seed 42 and revenue. The simulated loyalty-credit group earns about $14.78 less per account over the next quarter. The two-sided p-value is about 0.0922.
+2. **Pin result** and change α from 5% to 10%. The decision changes while the p-value stays fixed. Use the worked calculation to see which terms depend on α. In a real experiment, set α before observing the data.
+3. Open [Build a feature with SQL](http://localhost:8000/#lab-sql-features). Use the same cohort. Aggregate prior events, left join them to the original observations and replace missing history with zero. Each step checks a real SQLite result.
+4. Open [Linear and ridge regression](http://localhost:8000/#lab-ridge). Pin the result and deselect `prior_avg`. Compare test RMSE against both the pinned run and a constant prediction. Expand **Predict a custom row** to edit inputs while keeping the fitted weights fixed.
+5. For a binary outcome, try [model comparison](http://localhost:8000/#lab-validation) or [the neural network builder](http://localhost:8000/#lab-network-builder). Train one epoch at a time, inspect the two loss curves and stop before scoring the separate test set.
+
+On a phone, **Data** opens the cohort controls and **Edit** opens variables and settings. A seed reproduces the synthetic rows. Changing the dataset starts a fresh setup. Resampling keeps compatible choices and clears fitted state. The SQL feature applies to the last verified dataset, seed and row count.
+
+## The 36 labs
+
+| Track | Guided labs | What you can change |
+|---|---:|---|
+| Statistics | 9 | Inspect a row’s squared deviation, fit a line, simulate sampling error, compare two means with Welch’s t-test, bootstrap intervals, permute assignments, compare event rates, plan power and run one-way ANOVA. |
+| SQL | 5 | Work through 15 checked queries on `observations` and `events`. Choose fields and cutoffs, build groups, audit joins, rank within groups and build a pre-period feature. |
+| Machine learning | 6 | Set inputs, task, split and hyperparameters for linear or ridge regression, logistic regression, trees and forests, nearest neighbors and k-means. Compare four candidates on the same cross-validation folds. |
+| Neural networks | 2 | Trace one sigmoid neuron’s forward pass and gradient. Train a dense binary classifier with 1–3 hidden layers, 1–10 units per layer, three activations, Adam or SGD, mini-batches and L2 regularization. |
+| Quick simulations | 14 | Explore SQL execution order, joins, NULL logic, windows, Excel references and XLOOKUP, overfitting, gradient descent, ROC, k-means, trees, neighbors, boosting and a two-moons neural network. |
 
 | | |
 |---|---|
-| ![Learn](screenshots/desktop-learn.webp) | ![Neural network lab](screenshots/desktop-lab-neural-net.webp) |
-| ![SQL workbench](screenshots/desktop-workbench-sql.webp) | ![Case studies](screenshots/desktop-cases.webp) |
+| ![Welch test with shaded tails and confidence interval](screenshots/desktop-welch.webp) | ![SQLite feature exercise](screenshots/desktop-sql-features.webp) |
+| ![Network training and validation losses](screenshots/desktop-network-builder.webp) | ![Original two-moons simulation](screenshots/desktop-lab-neural-net.webp) |
 
-It is built for phones too: the top tabs become a bottom bar and every lesson, lab and workbench reflows.
+## Data and interpretation
 
-<img src="screenshots/mobile-home.webp" width="260" alt="Mobile home">
+The four generators create 80–1,200 independent simulated observations, a randomized assignment (`variant`), an observed segment, numeric inputs and zero to five earlier events per ID. Each includes a noise feature you can deliberately add. All figures and relationships are invented for teaching.
 
-## Run it
+| Dataset | Row | Numeric outcome | Binary event | Earlier event value |
+|---|---|---|---|---|
+| Fiber customers | Account | Quarterly revenue ($) | Churn within 90 days | Monthly GB used |
+| Online shoppers | Shopper | 30-day spend ($) | Purchase | Basket value ($) |
+| Hockey matchups | Independent game | Goals scored | Win | Prior shot count |
+| Home listings | Listing | Sale price ($1,000s) | Sale within 30 days | Nearby sale ($1,000s) |
 
-From a clone:
+- **View data** opens a paginated preview and dictionary. Choose a table to download its CSV. The statistics, ML and neural-network walkthroughs include copyable Python examples for the current configuration. Run them in a local Python environment with the listed libraries. Python solvers and random streams can give different estimates.
+- The guided SQL editor runs a single read-only SELECT or WITH query in a disposable worker with an eight-second limit. It checks column positions, values and row order, ignoring aliases and rounding numeric comparisons to four decimal places. The result limit is 2,500 rows.
+- Supervised models exclude the ID, outcomes and prediction target from inputs. Standardization uses training rows only. The table of custom predictions shows sensitivity to input values, which by itself cannot establish causality.
+- Cross-validation keeps the test rows separate until you reveal the score. The network uses 20% of the remaining rows for validation, runs up to 200 epochs and scores the current weights. If you keep changing a model based on its test score, use fresh data for a final estimate.
+- Completion checks and cohort choices are saved in browser progress. Pins, SQL edits and trained weights are temporary. For full experiment reproducibility, record the seed, row count and settings before switching labs.
 
-```bash
-python -m http.server 8000
-# then open http://localhost:8000
-```
+## More ways to study
+
+| Section | Contents |
+|---|---|
+| Guided lessons | 101 visual lessons across SQL, Python, Excel, statistics and machine learning, from beginner to expert |
+| Reference | 68 sections across shortcuts, SQL, Python, Excel and ML. Press `/` to search the guide |
+| Case studies | 8 problems covering churn, installation dates, forecasting, segmentation, latency, retention, support and fraud |
+| Practice | 26 SQL exercises including 12 interview problems, 14 pandas exercises, 109 quiz questions and spaced-repetition flashcards |
+| Interview prep | 60 questions with model answers and a STAR story builder |
+
+## Hosting
 
 To host it, turn on GitHub Pages for this repository (Settings, Pages, deploy from the `main` branch, root folder).
 The repo is already set up for it, including the `.nojekyll` file.
@@ -58,11 +82,24 @@ Plain HTML, CSS and JavaScript with no framework and no bundler.
 
 ```
 index.html            shell, navigation, script order
-app.css               all styling (desktop and mobile)
+app.css               core styling (desktop and mobile)
 app.js                router, state, search, home, reference reader, progress
 engine.js             lesson player: steps, visuals, predict / compute / fill / SQL step types
 lessons*.js           the 101 guided lessons, one file per track (SQL split across four)
-labs.js               the 14 interactive labs
+labs.js               14 quick simulations
+studio/core.js        seeded datasets and event history
+studio/inference.js   distributions, tests and resampling
+studio/fit.js         fitting, evaluation and cross-validation
+studio/workspace.js   shared controls, data preview, comparisons and checkpoints
+studio/catalog.js     home and lab discovery
+studio/charts.js      SVG plots and scales
+studio/statistics.js  statistics walkthroughs
+studio/sql.js         staged SQL problems and editor
+studio/query-worker.js isolated SQLite execution
+studio/models.js      model walkthroughs and custom predictions
+studio/network.js     backpropagation, optimization and training controls
+studio/studio.css     responsive workspace, catalog and chart styling
+tests/                numerical, data, SQLite and browser checks
 cases.js              the 8 case studies and their tables
 practice.js           SQL and Python workbenches, quiz, flashcards
 interview.js          interview question bank, mock interview, STAR builder
@@ -74,6 +111,22 @@ vendor/sql-asm.js     sql.js (SQLite compiled to JavaScript, MIT licensed)
 
 The sample data (fiber-internet accounts, plans, tickets, monthly recurring revenue and the case tables) is invented
 for teaching.
+
+## Checks
+
+From the repository root, run the numerical and SQLite suite with Node.js 20 or later. It uses Node’s built-in test runner and the bundled SQLite engine.
+
+```bash
+node --test tests/studio.test.cjs
+```
+
+For the optional browser suite, start the HTTP server above and run these commands in a second terminal. Playwright is only a test dependency. Set `GUIDE_URL` for a different server or `CHROMIUM_PATH` for an existing browser binary.
+
+```bash
+npm install --no-save --package-lock=false playwright
+npx playwright install chromium
+node tests/browser.cjs
+```
 
 ## License
 

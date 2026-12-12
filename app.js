@@ -23,7 +23,7 @@ FG.toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList.ad
 
 // ---------------- progress store (local + per-person db) ----------------
 const KEY = "fg-progress-v1";
-const blank = () => ({ read: {}, quiz: {}, cards: {}, sql: {}, py: {}, last: null, lastTs: 0, days: {}, lessons: {}, cases: {}, iv: {}, ivDraft: {}, star: {} });
+const blank = () => ({ read: {}, labChecks: {}, quiz: {}, cards: {}, sql: {}, py: {}, last: null, lastTs: 0, days: {}, lessons: {}, cases: {}, iv: {}, ivDraft: {}, star: {} });
 let S = blank();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
 FG.S = () => S;
@@ -33,6 +33,7 @@ function mergeIn(o) {
   for (const k of Object.keys(o.read || {})) if (!S.read[k] || o.read[k] < S.read[k]) S.read[k] = o.read[k];
   for (const k of Object.keys(o.quiz || {})) { const a = S.quiz[k], b = o.quiz[k]; if (!a || (b.c + b.w) > (a.c + a.w)) S.quiz[k] = b; }
   for (const k of Object.keys(o.cards || {})) { const a = S.cards[k], b = o.cards[k]; if (!a || (b.seen || 0) > (a.seen || 0)) S.cards[k] = b; }
+  for (const k of Object.keys(o.labChecks || {})) S.labChecks[k] = 1;
   for (const k of Object.keys(o.sql || {})) S.sql[k] = 1;
   for (const k of Object.keys(o.py || {})) S.py[k] = 1;
   for (const k of Object.keys(o.days || {})) S.days[k] = Math.max(S.days[k] || 0, o.days[k]);
@@ -251,7 +252,7 @@ function renderLearnIndex() {
 }
 function renderPart(pid) {
   const p = C.parts.find((x) => x.id === pid);
-  const labs = FG.labs.filter((l) => l.part === pid);
+  const labs = FG.labs.filter((l) => l.part === pid || (pid === "ml" && l.part === "nn"));
   learnShell(pid, '<div class="crumb"><button class="btn sm menubtn">Contents</button><a href="#learn">Reference</a></div><div class="partintro"><div class="pkick">Part ' + PART_META[pid].tag + "</div><h1>" + esc(p.title) + '</h1><p class="lead">' + esc(p.subtitle) + "</p>" + p.intro.map((t) => "<p>" + md(t) + "</p>").join("") +
     '<div class="row"><a class="btn pri" href="#' + p.sections[0].id + '">Start reading</a><a class="btn" href="#quiz" data-quizpart="' + pid + '">Quiz this part</a></div></div>' +
     '<h2 style="margin-top:30px">Sections</h2><div class="seclist">' + p.sections.map((s, i) => '<a href="#' + s.id + '" class="' + (S.read[s.id] ? "read" : "") + '"><span class="n">' + String(i + 1).padStart(2, "0") + "</span><span>" + esc(s.title) + "</span></a>").join("") + "</div>" +
@@ -294,16 +295,22 @@ function renderSection(id) {
   window.scrollTo(0, 0);
 }
 function labTile(l) {
+  if (l.guided) return FG.studio.card(l);
   return '<a class="tile" href="#lab-' + l.id + '"><div class="thumb">' + l.thumb + "</div><span class=\"pill\">" + esc(PART_META[l.part].short) + "</span><h3>" + esc(l.title) + "</h3><p>" + esc(l.blurb) + "</p></a>";
 }
 FG.labTile = labTile;
 function renderLabs() {
-  view.innerHTML = '<div class="wrap"><div class="labhead"><div><h1>Labs</h1><p>Each lab is the mechanism from the guide, running. Move the controls and watch what changes; every lab links back to the section that explains it.</p></div></div>' +
-    ["sql", "excel", "ml"].map((pid) => '<div class="section-band"><h2>' + esc(PART_META[pid].short) + '</h2></div><div class="cards">' + FG.labs.filter((l) => l.part === pid).map(labTile).join("") + "</div>").join("") + "</div>";
+  FG.studio.catalog(view);
 }
 function renderLab(id) {
   const l = FG.labs.find((x) => x.id === id);
   if (!l) return renderLabs();
+  if (l.guided) {
+    view.innerHTML = '<div class="wrap exp-lab" id="labroot"></div>';
+    FG.studio.render($("#labroot", view), l);
+    window.scrollTo(0, 0);
+    return;
+  }
   const sec = SEC[l.sec];
   view.innerHTML = '<div class="wrap"><div class="crumb"><a href="#labs">Labs</a><span>' + esc(PART_META[l.part].short) + '</span></div><div class="labhead"><div><h1>' + esc(l.title) + "</h1><p>" + esc(l.blurb) + '</p></div><div class="row">' +
     (sec ? '<a class="btn sm" href="#' + sec.id + '">Read: ' + esc(sec.title) + "</a>" : "") + '<button class="btn sm ai-only" id="labask">Ask Claude</button></div></div><div id="labroot"></div></div>';
@@ -323,14 +330,7 @@ function renderHome() {
   const L = FG.lessons || [], CS = FG.cases || [];
   const nl = L.find((l) => !FG.lessonDone(l.id)) || L[0];
   const ld = L.filter((l) => FG.lessonDone(l.id)).length, cd = CS.filter((c) => S.cases[c.id]?.done).length;
-  view.innerHTML = '<section class="hero"><div class="wrap"><div><h1>SQL, Python, Excel and machine learning, in one field guide</h1><p class="lede">' + L.length + " visual lessons, " + CS.length + " real-world case studies with test data, " + FG.labs.length + " labs, interview prep, and the full " + total + '-section reference.</p><div class="row" style="margin-bottom:20px">' + (nl ? '<a class="btn gold" href="#lesson-' + nl.id + '">' + (ld ? "Next lesson: " : "Start: ") + esc(nl.title) + "</a>" : "") + '<a class="btn ghost" href="#cases">Case studies</a><a class="btn ghost" href="#interview">Interview prep</a></div><div class="herostats">' +
-    [[ld + "/" + L.length, "lessons"], [cd + "/" + CS.length, "cases"], [read + "/" + total, "sections read"], [Object.keys(S.sql).length + "/" + (FG.sqlExerciseCount || 0), "SQL solved"]].map(([a, b]) => "<div><b>" + a + "</b><span>" + b + "</span></div>").join("") +
-    '</div></div><div class="daily" id="daily"></div></div></section><div class="wrap"><div class="section-band"><div class="row" style="justify-content:space-between"><h2>Your learning path</h2><a class="btn sm" href="#lessons">All lessons</a></div><p class="muted">Each stop is a guided lesson: see the idea move, then predict, compute or build it.</p></div>' + (FG.lessonPathHTML ? FG.lessonPathHTML() : "") +
-    '<div class="section-band"><div class="row" style="justify-content:space-between"><h2>Case studies</h2><a class="btn sm" href="#cases">All ' + CS.length + '</a></div><p class="muted">The problem, what you\'re finding, which variables, which model, then a live model on test data.</p></div><div class="casegrid">' + CS.slice(0, 4).map((c) => '<a class="case" href="#case-' + c.id + '"><span class="pill">' + esc(c.tag) + "</span><h3>" + esc(c.title) + "</h3><p>" + esc(c.blurb) + "</p></a>").join("") +
-    '</div><div class="section-band"><div class="row" style="justify-content:space-between"><h2>Labs</h2><a class="btn sm" href="#labs">All ' + FG.labs.length + '</a></div></div><div class="cards">' + FG.labs.slice(0, 4).map(labTile).join("") +
-    '</div><div class="section-band"><h2>Practice and interview prep</h2></div><div id="homemodes"></div><p style="margin-top:18px"><a class="btn" href="#' + cont + '">' + (S.last ? "Continue reading: " : "Read the reference: ") + esc(SEC[cont].title) + '</a> <a class="btn" href="#progress">Your progress</a></p></div>';
-  if (FG.cardWidget) FG.cardWidget($("#daily"), { home: true });
-  if (FG.modesHTML) $("#homemodes").innerHTML = FG.modesHTML() + '<div class="modes"><a class="mode" href="#interview" style="text-decoration:none;color:inherit"><h3>Interview prep</h3><p>' + (FG.ivBank || []).length + ' questions with model answers, Claude grading, mock interviews, 12 SQL interview problems, system design and STAR stories.</p></a></div>';
+  FG.studio.start(view, { total, read, cont, L, CS, nl, ld, cd });
 }
 function renderProgress() {
   const qs = FG.quizBank || [];
@@ -349,10 +349,10 @@ function renderProgress() {
     '<div class="panel"><h2>Flashcards</h2><p class="muted small">' + cs.total + " cards started, " + cs.due + ' due now. Box 5 means mastered.</p><div class="bars">' + cs.boxes.map((n, i) => '<div class="br"><span>Box ' + (i + 1) + '</span><span class="tr"><i class="g" style="width:' + (cs.total ? (100 * n) / cs.total : 0) + '%"></i></span><span class="val">' + n + "</span></div>").join("") + '</div><a class="btn sm" href="#flashcards">Review cards</a></div>' +
     '<div class="panel"><h2>Exercises</h2><div class="bars"><div class="br"><span>SQL</span><span class="tr"><i style="width:' + (sqlN ? (100 * Object.keys(S.sql).length) / sqlN : 0) + '%"></i></span><span class="val">' + Object.keys(S.sql).length + "/" + sqlN + '</span></div><div class="br"><span>Python</span><span class="tr"><i style="width:' + (pyN ? (100 * Object.keys(S.py).length) / pyN : 0) + '%"></i></span><span class="val">' + Object.keys(S.py).length + "/" + pyN + "</span></div></div>" +
     '<h3 style="margin-top:18px">Sections to revisit</h3><div class="weak">' + (weakList.length ? weakList.map(([sid, n]) => '<a href="#' + sid + '"><span>' + esc(SEC[sid]?.title || sid) + '</span><span class="pill">' + n + " missed</span></a>").join("") : '<p class="muted small">Missed quiz questions show up here with a link back to the section.</p>') + "</div></div></div>" +
-    '<div class="two" style="margin-top:18px"><div class="panel"><h2>Lessons and cases</h2><div class="bars">' + [["Lessons", (FG.lessons || []).filter((l) => FG.lessonDone(l.id)).length, (FG.lessons || []).length], ["Case studies", (FG.cases || []).filter((c) => S.cases[c.id]?.done).length, (FG.cases || []).length]].map(([n, d, t]) => '<div class="br"><span>' + n + '</span><span class="tr"><i class="g" style="width:' + (t ? (100 * d) / t : 0) + '%"></i></span><span class="val">' + d + "/" + t + "</span></div>").join("") + '</div></div><div class="panel"><h2>Interview readiness</h2><p class="small muted">' + Object.keys(S.iv).length + " of " + (FG.ivBank || []).length + ' questions practised.</p><a class="btn sm" href="#interview">Open interview prep</a></div></div>' +
+    '<div class="two" style="margin-top:18px"><div class="panel"><h2>Guided work</h2><div class="bars">' + [["Guided labs", FG.studio.checked(), FG.studio.labs.length], ["Lessons", (FG.lessons || []).filter((l) => FG.lessonDone(l.id)).length, (FG.lessons || []).length], ["Case studies", (FG.cases || []).filter((c) => S.cases[c.id]?.done).length, (FG.cases || []).length]].map(([n, d, t]) => '<div class="br"><span>' + n + '</span><span class="tr"><i class="g" style="width:' + (t ? (100 * d) / t : 0) + '%"></i></span><span class="val">' + d + "/" + t + "</span></div>").join("") + '</div></div><div class="panel"><h2>Interview readiness</h2><p class="small muted">' + Object.keys(S.iv).length + " of " + (FG.ivBank || []).length + ' questions practised.</p><a class="btn sm" href="#interview">Open interview prep</a></div></div>' +
     '<div id="resetconfirm"></div></div>';
   $("#reset").addEventListener("click", () => {
-    $("#resetconfirm").innerHTML = '<div class="msg bad" style="margin-top:16px">Reset clears reading, quiz, card and exercise progress everywhere. <button class="btn sm" id="reset2">Yes, reset</button> <button class="btn sm" id="reset3">Cancel</button></div>';
+    $("#resetconfirm").innerHTML = '<div class="msg bad" style="margin-top:16px">Reset clears labs, lessons, cases, reading, quizzes, cards and exercise progress everywhere. <button class="btn sm" id="reset2">Yes, reset</button> <button class="btn sm" id="reset3">Cancel</button></div>';
     $("#reset2").addEventListener("click", () => { FG.resetProgress(); renderProgress(); FG.toast("Progress reset"); });
     $("#reset3").addEventListener("click", () => ($("#resetconfirm").innerHTML = ""));
   });
@@ -402,6 +402,7 @@ FG.ask = (ctx) => {
 function setTab(t) { $$("[data-tab]").forEach((a) => a.classList.toggle("on", a.dataset.tab === t)); }
 function route() {
   if (!C) return;
+  FG.studio?.dispose?.();
   const h = decodeURIComponent(location.hash.slice(1));
   drawer.hidden = true;
   if (!h || h === "home") { setTab("home"); renderHome(); window.scrollTo(0, 0); }

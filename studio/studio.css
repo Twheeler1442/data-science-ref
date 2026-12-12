@@ -1,0 +1,948 @@
+/* Shared plot palette, including the SVG covers in the reference reader. */
+:root {
+  --plot0: light-dark(#147e82, #56ccc8);
+  --plot1: light-dark(#c05d18, #ffad66);
+  --plot2: light-dark(#385fb7, #91afff);
+  --plot3: light-dark(#9760b3, #d298f0);
+  --plot4: light-dark(#c34565, #fe88a2);
+  --plot5: light-dark(#53862e, #b6df74);
+  --plot6: light-dark(#98730a, #f7d363);
+  --tint: color-mix(in srgb, var(--plot0) 7%, var(--bg));
+  --navlink: light-dark(#213e70, #afccff);
+}
+[hidden] {
+  display: none !important;
+}
+.exp-spread {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.exp-spread a:not(.btn),
+.exp-link,
+.exp-settings a {
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--navlink);
+}
+.exp-spread a:not(.btn):hover,
+.exp-link:hover,
+.exp-settings a:hover {
+  text-decoration: underline;
+}
+.exp-kicker {
+  font:
+    600 11px/1.4 "JetBrains Mono",
+    monospace;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--plot0);
+}
+.exp-home .wrap {
+  padding-top: 42px;
+  padding-bottom: 44px;
+  gap: 54px;
+  align-items: center;
+  grid-template-columns: 1fr 1fr;
+}
+.exp-home-copy .exp-kicker {
+  color: #b5d6ff;
+  letter-spacing: 0.15em;
+  font-size: 12px;
+}
+.exp-home-copy h1 {
+  margin: 15px 0 18px;
+  letter-spacing: -0.043em;
+  font-size: clamp(38px, 4.2vw, 60px);
+  line-height: 1.03;
+}
+.exp-home-copy em {
+  font-style: normal;
+  color: #f0ca58;
+}
+.exp-home-copy .lede {
+  max-width: 46ch;
+  line-height: 1.52;
+  color: #dae6f6;
+  margin-bottom: 24px;
+}
+.exp-home-copy .btn {
+  min-height: 46px;
+}
+.exp-home-copy .btn.gold,
+.tabs a.on {
+  background: #edc657;
+  border-color: #edc657;
+  color: #142d55;
+}
+.exp-home-copy .herostats {
+  margin-top: 32px;
+  border-top: 1px solid #ffffff38;
+  padding-top: 20px;
+}
+.exp-home-copy .herostats a {
+  text-decoration: none;
+  line-height: 1.35;
+}
+.exp-home-copy .herostats a:hover span {
+  text-decoration: underline;
+}
+.exp-home-copy .herostats b {
+  color: #fff;
+  font-size: 20px;
+}
+.exp-home-demo {
+  border-radius: 16px;
+  background: var(--bg);
+  color: var(--ink);
+  padding: 23px 26px;
+  display: grid;
+  gap: 11px;
+  box-shadow: 0 12px 36px #0b1d3836;
+}
+.exp-home-demo h2 {
+  font-size: 23px;
+}
+.exp-home-demo .exp-input {
+  padding: 0;
+}
+.exp-home-plot svg {
+  max-height: 205px;
+}
+.exp-home-score {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 15px;
+}
+.exp-body {
+  padding-top: 0;
+}
+.exp-body .daily {
+  box-shadow: none;
+}
+.exp-body .section-band,
+.exp-catalog .section-band {
+  padding: 32px 0 0;
+}
+.exp-body .section-band h2,
+.exp-catalog .section-band h2 {
+  margin: 0;
+}
+.exp-body .cards,
+.exp-catalog .cards {
+  gap: 18px;
+}
+.exp-card {
+  border-radius: 13px;
+  transition: border-color 0.15s;
+  gap: 10px;
+  padding-bottom: 20px;
+}
+a.tile.exp-card {
+  color: var(--ink);
+}
+.exp-card .exp-spread {
+  padding: 6px 17px 0;
+}
+.exp-card h3 {
+  font-size: 19px;
+  line-height: 1.19;
+}
+.exp-card p {
+  line-height: 1.5;
+}
+.exp-card:hover {
+  border-color: var(--plot0);
+}
+.exp-card .thumb {
+  background-color: var(--tint);
+  background-image: radial-gradient(color-mix(in srgb, var(--plot0) 13%, transparent) 1px, transparent 1px);
+  background-size: 15px 15px;
+}
+.exp-done,
+.exp-live {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--plot0);
+}
+.exp-live::before,
+.exp-key span::before {
+  display: inline-block;
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dot, var(--plot0));
+  margin-right: 6px;
+}
+.exp-banner {
+  padding: 8px 0 24px;
+  gap: 20px;
+}
+.exp-banner p,
+.exp-intro {
+  color: var(--muted);
+  max-width: 68ch;
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 10px 0 0;
+}
+.exp-banner > div + div {
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+}
+.exp-filter {
+  padding: 14px 0;
+  border-block: 1px solid var(--line);
+}
+.exp-filter .row {
+  gap: 5px;
+}
+.exp-filter button,
+.exp-sql-nav button {
+  padding: 9px 12px;
+  min-height: 40px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid transparent;
+  font-weight: 600;
+  font-size: 14px;
+}
+.exp-filter button[aria-pressed="true"],
+.exp-sql-nav button[aria-pressed="true"] {
+  background: var(--navy);
+  color: white;
+}
+.exp-filter button:hover,
+.exp-sql-nav button:hover {
+  border-color: var(--steel);
+}
+.exp-filter input {
+  font-size: 15px;
+  width: 220px;
+}
+.exp-catalog h2 small {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 16px;
+}
+
+/* Guided workspaces */
+.exp-crumb {
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+.exp-lab h1 {
+  font-size: clamp(28px, 3.6vw, 40px);
+}
+.exp-lab h2 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+.exp-lab h3 {
+  font-size: 17px;
+  line-height: 1.3;
+}
+.exp-intro {
+  max-width: 90ch;
+}
+.exp-dataset {
+  display: flex;
+  align-items: end;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  gap: 14px;
+  padding: 14px 18px;
+  margin: 22px 0;
+}
+.exp-dataset label {
+  display: grid;
+  flex: 1;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.exp-dataset label:first-child {
+  flex: 2;
+}
+.exp-dataset .btn {
+  min-height: 41px;
+  justify-content: center;
+  white-space: nowrap;
+}
+.exp-lab select,
+.exp-dataset input,
+.exp-filter input {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 8px 11px;
+  min-height: 41px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  max-width: 100%;
+}
+.exp-lab select:hover,
+.exp-dataset input:hover {
+  border-color: var(--steel);
+}
+.exp-grid {
+  display: grid;
+  grid-template-columns: minmax(268px, 30%) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.exp-panel,
+.exp-check,
+.exp-detail {
+  padding: 22px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+.exp-preview {
+  margin-bottom: 20px;
+}
+.exp-preview > .exp-spread {
+  margin: 12px 0;
+}
+.exp-preview > .exp-spread:first-child {
+  margin-top: 0;
+}
+.exp-preview .tw {
+  max-height: 350px;
+}
+.exp-settings,
+.exp-results {
+  display: grid;
+  gap: 17px;
+}
+.exp-settings {
+  background: var(--surface);
+  gap: 18px;
+  padding: 20px;
+}
+.exp-input,
+.exp-editor {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 14px;
+}
+.exp-input > span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.exp-input small,
+.exp-hint,
+.exp-fields small {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.exp-input output {
+  font:
+    600 14px "JetBrains Mono",
+    monospace;
+  color: var(--plot0);
+}
+.exp-input input[type="range"] {
+  width: 100%;
+  accent-color: var(--plot0);
+  margin: 0;
+  min-height: 24px;
+}
+.exp-hint {
+  margin: 0;
+}
+.exp-fields {
+  margin: 0;
+  padding: 0;
+  border: none;
+  display: grid;
+  gap: 4px;
+}
+.exp-fields legend {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.exp-fields label,
+.exp-tick {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  padding: 6px 0;
+  font-size: 14px;
+  cursor: pointer;
+}
+.exp-fields input,
+.exp-tick input {
+  accent-color: var(--plot0);
+  margin: 3px 0 0;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.exp-fields b,
+.exp-fields small {
+  display: block;
+}
+.exp-fields b,
+.exp-schema,
+.exp-math {
+  font:
+    500 13.5px/1.6 "JetBrains Mono",
+    monospace;
+}
+.exp-fields label:hover b {
+  color: var(--plot0);
+}
+.exp-settings .btn {
+  justify-content: center;
+}
+.exp-results > .exp-panel {
+  display: grid;
+  gap: 15px;
+}
+.exp-results p {
+  margin: 0;
+  line-height: 1.55;
+}
+.exp-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 14px 0;
+  gap: 8px;
+  background: var(--surface);
+  border-radius: 9px;
+  margin: 0;
+}
+.exp-metrics div {
+  padding: 0 8px 0 13px;
+  border-left: 1px solid var(--line);
+}
+.exp-metrics div:first-child {
+  border: none;
+}
+.exp-metrics dt {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.exp-metrics dd {
+  margin: 4px 0 0;
+  font:
+    600 clamp(15px, 1.5vw, 21px)/1.3 "Inter Tight",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.exp-metrics div:last-child dd {
+  color: var(--plot0);
+}
+.exp-chart {
+  display: grid;
+  gap: 10px;
+}
+.exp-svg {
+  width: 100%;
+  display: block;
+  height: auto;
+  overflow: visible;
+}
+.exp-chart h3 {
+  margin-top: 8px;
+}
+.exp-key {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px 18px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+}
+.exp-key span::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.exp-bars {
+  display: grid;
+  gap: 14px;
+  margin: 10px 0;
+}
+.exp-bars > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 3fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.exp-bars > div > span + span {
+  height: 16px;
+  background: var(--surface);
+  border-radius: 4px;
+}
+.exp-bars i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+}
+.exp-bars b {
+  font-size: 13px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.exp-note,
+.exp-try {
+  background: var(--tint);
+  border-radius: 8px;
+  font-size: 15px;
+  line-height: 1.55;
+  padding: 14px 16px;
+  overflow-wrap: anywhere;
+}
+.exp-try {
+  background: color-mix(in srgb, var(--gold) 11%, var(--bg));
+}
+.exp-try > b,
+.exp-feedback b {
+  margin-right: 4px;
+}
+.exp-try .row {
+  margin-top: 10px;
+}
+.exp-detail {
+  padding: 0;
+}
+.exp-detail summary {
+  padding: 14px 18px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.exp-detail > div {
+  display: grid;
+  gap: 12px;
+  padding: 0 16px 16px;
+}
+.exp-detail .code pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.exp-steps {
+  list-style: none;
+  counter-reset: steps;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 22px;
+}
+.exp-steps li {
+  counter-increment: steps;
+  position: relative;
+  padding-left: 41px;
+}
+.exp-steps li::before {
+  content: counter(steps);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  width: 26px;
+  height: 26px;
+  font:
+    600 14px "Inter Tight",
+    sans-serif;
+  color: var(--navlink);
+  background: var(--surface);
+}
+.exp-steps p {
+  font-size: 15px;
+  margin: 6px 0 0;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.exp-math {
+  margin-top: 10px;
+  background: var(--codebg);
+  padding: 10px 12px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  border-left: 3px solid var(--plot0);
+}
+.exp-check h3 {
+  margin: 9px 0 14px;
+}
+.exp-answers {
+  display: grid;
+  gap: 9px;
+}
+.exp-answers button {
+  padding: 10px 14px;
+  text-align: left;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 15px;
+}
+.exp-answers button:hover {
+  border-color: var(--plot0);
+}
+.exp-answers .exp-right {
+  color: var(--green);
+  background: var(--greenbg);
+  border-color: var(--green);
+}
+.exp-answers .exp-wrong {
+  color: var(--red);
+  background: var(--redbg);
+  border-color: var(--red);
+}
+.exp-feedback p {
+  font-size: 15px;
+  margin: 14px 0;
+}
+.exp-sql-nav {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.exp-sql-nav button {
+  font-size: 13px;
+  flex: auto;
+}
+.exp-sql-nav button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.exp-editor textarea {
+  border: 1px solid var(--line);
+  background: #142844;
+  color: #eff6ff;
+  border-radius: 8px;
+  padding: 16px;
+  resize: vertical;
+  font:
+    14px/1.6 "JetBrains Mono",
+    monospace;
+  tab-size: 2;
+  min-height: 134px;
+}
+.exp-schema > div {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+.exp-schema button {
+  font-size: 13px;
+  background: var(--bg);
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.exp-schema button:hover {
+  border-color: var(--plot0);
+}
+.exp-query-result {
+  display: grid;
+  gap: 12px;
+}
+.exp-results .tw,
+.exp-query-result .out {
+  max-height: 330px;
+  overflow: auto;
+}
+.exp-lab .mini th,
+.exp-lab .mini td {
+  white-space: nowrap;
+}
+.exp-preview .exp-detail .mini td {
+  white-space: normal;
+}
+.exp-results .tw thead,
+.exp-query-result .out thead {
+  position: sticky;
+  top: 0;
+}
+@media (max-width: 1100px) {
+  .exp-home .wrap {
+    gap: 30px;
+  }
+  .exp-catalog .cards,
+  .exp-body .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .exp-dataset {
+    gap: 10px;
+  }
+  .exp-metrics dd {
+    font-size: 17px;
+  }
+}
+@media (max-width: 900px) {
+  .exp-home .wrap {
+    grid-template-columns: 1fr;
+  }
+  .exp-home-copy h1 {
+    max-width: 19ch;
+  }
+  .exp-catalog .cards,
+  .exp-body .cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .exp-home-copy .herostats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .exp-dataset {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+  .exp-dataset .btn:last-child {
+    grid-column: span 2;
+  }
+  .exp-grid {
+    gap: 15px;
+    grid-template-columns: minmax(235px, 31%) minmax(0, 1fr);
+  }
+  .exp-settings,
+  .exp-panel,
+  .exp-check {
+    padding: 15px;
+  }
+  .exp-metrics {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px 0;
+  }
+  .exp-metrics div:nth-child(odd) {
+    border: 0;
+  }
+}
+@media (max-width: 760px) {
+  .exp-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .exp-dataset,
+  .exp-settings {
+    gap: 12px;
+  }
+  .exp-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+  .exp-fields small {
+    font-size: 12px;
+  }
+  .exp-settings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .exp-settings > *:not(.exp-input) {
+    grid-column: 1/-1;
+  }
+  .exp-input output {
+    font-size: 13px;
+  }
+  .exp-lab select,
+  .exp-dataset input,
+  .exp-editor textarea,
+  .exp-filter input {
+    font-size: 16px;
+  }
+  .exp-panel h2 {
+    font-size: 20px;
+  }
+  .exp-lab .btn.sm {
+    min-height: 40px;
+  }
+}
+@media (max-width: 560px) {
+  .exp-home .wrap {
+    padding-block: 28px;
+    gap: 24px;
+  }
+  .exp-home-demo {
+    padding: 16px;
+  }
+  .exp-home-copy .lede {
+    font-size: 16px;
+  }
+  .exp-home-copy .herostats {
+    margin-top: 24px;
+    padding-top: 14px;
+    gap: 6px;
+  }
+  .exp-home-copy .herostats span {
+    font-size: 11px;
+  }
+  .exp-home-copy .herostats b {
+    font-size: 17px;
+  }
+  .exp-catalog .cards,
+  .exp-body .cards {
+    grid-template-columns: 1fr;
+  }
+  .exp-filter button {
+    font-size: 13px;
+    padding: 7px 9px;
+  }
+  .exp-filter input {
+    width: 100%;
+  }
+  .exp-dataset {
+    padding: 12px;
+    grid-template-columns: 1fr 1fr;
+    margin-block: 16px;
+  }
+  .exp-dataset label:first-child {
+    grid-column: span 2;
+  }
+  .exp-dataset .btn:last-child {
+    grid-column: auto;
+  }
+  .exp-settings .exp-input > span {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .exp-settings .exp-input:has(small) {
+    grid-column: 1/-1;
+  }
+  .exp-bars > div {
+    grid-template-columns: 1.5fr 1.6fr 1fr;
+  }
+  .exp-steps li {
+    padding-left: 0;
+  }
+  .exp-steps h3 {
+    min-height: 28px;
+    padding: 2px 0 0 36px;
+  }
+  .exp-math {
+    font-size: 12.5px;
+  }
+  .exp-home-plot svg {
+    max-height: none;
+  }
+  .exp-crumb {
+    gap: 6px;
+  }
+  .exp-crumb,
+  .exp-crumb a:not(.btn) {
+    font-size: 13px;
+  }
+  .exp-sql-nav {
+    display: grid;
+  }
+  .exp-sql-nav button {
+    text-align: left;
+  }
+  .exp-lab .exp-settings .exp-input,
+  .exp-lab .exp-settings .exp-input select {
+    min-width: 0;
+  }
+}
+@media (max-width: 370px) {
+  .exp-settings,
+  .exp-fields {
+    grid-template-columns: 1fr;
+  }
+  .exp-home-copy h1 {
+    font-size: 32px;
+  }
+  .exp-home-copy .herostats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.exp-toggle,
+.exp-apply {
+  display: none;
+}
+.exp-card h3 {
+  text-wrap: balance;
+}
+@media (max-width: 760px) {
+  .exp-toggle {
+    display: flex;
+    width: 100%;
+    text-align: left;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    line-height: 1.35;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface);
+    margin: 10px 0;
+  }
+  .exp-toggle b {
+    color: var(--navlink);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .exp-toggle:first-of-type {
+    margin-top: 20px;
+  }
+  .exp-toggle[aria-expanded="true"] {
+    border-color: var(--plot0);
+  }
+  .exp-apply {
+    display: flex;
+  }
+  .exp-settings:not(.exp-open),
+  .exp-dataset:not(.exp-open) {
+    display: none;
+  }
+  .exp-results .exp-panel {
+    gap: 13px;
+  }
+}
+.exp-pinned {
+  display: grid;
+  gap: 10px;
+  border: 1px solid var(--plot0);
+  padding: 16px;
+  border-radius: 10px;
+}
+.exp-predict {
+  display: grid;
+  gap: 15px;
+  align-items: start;
+}
+.exp-predict > div {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+  gap: 12px;
+}
+.exp-predict input {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 16px;
+}
+.exp-predict output {
+  color: var(--plot0);
+  font-weight: 600;
+}
+.exp-predict button {
+  justify-self: start;
+}
