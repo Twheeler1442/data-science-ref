@@ -71,7 +71,8 @@ b = x[df.variant == 1]`;
     lesson: "st-spread",
     title: "Variance and z-scores",
     keywords: "standard deviation SD denominator sample population outlier center mean median",
-    blurb: "Pick a column, move one observation, and follow its distance from the mean into the variance.",
+    blurb: "One extreme value can make ordinary observations look closer to average. See why the scale changes.",
+    intro: "Pick a measurement and move one row away from the center. Follow its squared distance into the variance, then read its z-score in units of standard deviation.",
     init: (d) => ({ v: d.amount, ddof: 1, row: 1, move: 0 }),
     controls: (c) =>
       field(c) +
@@ -172,8 +173,8 @@ print(stats.zscore(x, ddof=${ddof})[${i}])`,
     lesson: "st-corr",
     title: "Correlation and a fitted line",
     keywords: "Pearson regression covariance association scatterplot slope r squared",
-    blurb:
-      "Choose two variables and compare their relationship across segments. Inspect the prediction error for any row.",
+    blurb: "Do two measurements rise together? Check whether the relationship survives a closer look at one group.",
+    intro: "Each dot represents a pair of values from the same row. Pick a point above the line to see how much the line underestimated its value.",
     init: (d) => ({ v: d.features[0], y: d.amount, group: "All", row: 1 }),
     controls: (c) =>
       select(c.s, "v", "Horizontal variable x", c.d.numeric, c.d.fields[c.s.v]) +
@@ -264,8 +265,8 @@ ${s.group === "All" ? "" : `df = df[df.segment == "${s.group}"]\n`}print(stats.l
     lesson: "st-clt",
     title: "Sampling and standard error",
     keywords: "central limit theorem CLT mean sampling distribution precision",
-    blurb:
-      "Draw hundreds of samples from a fixed population. Watch the sample means tighten as each sample grows.",
+    blurb: "Draw several samples from one population and find out why their averages disagree.",
+    intro: "Imagine repeating a survey with different respondents each time. Each mark in the distribution represents the average from one whole sample.",
     init: (d) => ({ v: d.amount, reps: 500, n: 30 }),
     controls: (c) =>
       field(c) +
@@ -335,8 +336,8 @@ print(x.std() / np.sqrt(${n}), means.std(ddof=1))`,
     title: "P-values and the Welch t-test",
     keywords:
       "p value p-value significance two sample hypothesis test confidence intervals null degrees of freedom",
-    blurb:
-      "Compare two independent means. Change the effect or significance level and see exactly where the p-value comes from.",
+    blurb: "A large gap between two averages can still be hard to distinguish from chance. Measure it against the noise.",
+    intro: "Start with the difference between groups B and A. The t statistic puts that gap on a scale that accounts for the spread and size of both groups.",
     init: (d) => ({ ...setup(d), shift: 0 }),
     controls: (c) =>
       field(c, outcomes(c.d)) +
@@ -416,8 +417,8 @@ print(test, test.confidence_interval(confidence_level=${1 - a}))`,
     lesson: "st-boot",
     title: "Bootstrap confidence intervals",
     keywords: "resampling with replacement percentile median standard error CI",
-    blurb:
-      "Resample rows with replacement and build a percentile interval around a mean, median or standard deviation.",
+    blurb: "How precise is the median you just calculated? Reuse your sample to estimate a range.",
+    intro: "Draw a new sample from the rows you have, allowing repeats. Calculate the same statistic in every draw and look for the middle portion of those results.",
     init: (d) => ({ ...setup(d), stat: "mean", reps: 500 }),
     controls: (c) =>
       field(c) +
@@ -497,8 +498,8 @@ print(np.quantile(estimates, [${a / 2}, ${1 - a / 2}]))`,
     lesson: "st-boot",
     title: "Permutation tests",
     keywords: "randomization null p value resampling shuffle exact",
-    blurb:
-      "Shuffle A/B assignments while holding outcomes fixed. Count how often chance produces a difference as extreme as yours.",
+    blurb: "Keep every outcome fixed and reshuffle the group labels. Count how often chance produces a gap this large.",
+    intro: "Assume the treatment changed nobody’s result. A new assignment then shows one difference you could have seen under that assumption.",
     init: (d) => ({ ...setup(d), reps: 500 }),
     controls: (c) =>
       field(
@@ -575,7 +576,8 @@ print((hits + 1) / ${reps + 1})`,
     lesson: "abtest",
     title: "A/B tests for conversion rates",
     keywords: "two proportion z test p value binary uplift confidence interval significance",
-    blurb: "Turn binary outcomes into rates, measure the difference in percentage points and test for a change.",
+    blurb: "Two groups can have the same number of successes and very different success rates. Check the denominators.",
+    intro: "Choose which event counts as success. Divide the number of successes by the number of rows in each group, then subtract the rates in percentage points.",
     init: (d) => ({ v: d.label, alpha: 0.05, positive: 1 }),
     controls: (c) =>
       select(c.s, "positive", "Count this outcome", [
@@ -647,8 +649,8 @@ print(z, 2*stats.norm.sf(abs(z)))`,
     lesson: "st-power",
     title: "Power and sample size",
     keywords: "type I type II errors alpha beta MDE minimum detectable effect design",
-    blurb:
-      "Plan an experiment using the observed spread. Set an effect worth detecting and estimate how many rows each arm needs.",
+    blurb: "How many observations will you need to spot a small improvement? Plan the study before collecting data.",
+    intro: "First decide the smallest difference worth acting on. Power is the chance that your test will detect a difference of that size under the assumptions shown.",
     init: (d) => ({ ...setup(d), effect: 0.25, n: 200 }),
     controls: (c) =>
       field(c, outcomes(c.d)) +
@@ -712,8 +714,8 @@ print(stats.norm.sf(critical-shift) + stats.norm.cdf(-critical-shift))`,
     lesson: "st-tests",
     title: "One-way ANOVA",
     keywords: "F test between within sum of squares variance p value eta squared multiple groups",
-    blurb:
-      "Separate variation between three segment means from variation within segments. Compute an F statistic and effect size.",
+    blurb: "Look for differences across three groups by comparing the gaps between their averages with the spread inside each group.",
+    intro: "Start with the average across all rows. Give each group credit for the number of observations it contributes, then see how much variation is left inside the groups.",
     init: setup,
     controls: (c) =>
       field(c, outcomes(c.d)) +

@@ -204,8 +204,8 @@
     title: "A neuron, one update at a time",
     keywords:
       "logit sigmoid activation derivative backpropagation stochastic gradient descent loss binary cross entropy",
-    blurb:
-      "Take one training row through a sigmoid neuron. Compute the prediction, loss and gradient, then update the weights yourself.",
+    blurb: "Watch one wrong guess change the strength of a connection.",
+    intro: "With every weight at zero, the neuron starts at a 50% guess. Read the true answer for one training row and predict which way the next update should move the score.",
     init: (d) => ({ ...settings(d, true), features: d.features.slice(0, 2), lr: 0.1, updates: 0 }),
     controls: (c) =>
       hint(`Predict **${c.d.label}**. Start with every weight and the bias at zero.`) +
@@ -327,8 +327,8 @@ print("p", p, "next weights", w - ${s.lr} * gradient)`,
     title: "Build and train a neural network",
     keywords:
       "neural net MLP Adam SGD backpropagation learning rates hidden layers validation activations TensorFlow Keras training",
-    blurb:
-      "Pick a yes or no question. Follow one row through each layer, train the network and try a new row of your own.",
+    blurb: "Follow one input from its original measurement to a probability, then teach the network with examples.",
+    intro: "Pick the event you want to predict. Inside each layer, trace what one neuron receives, how it combines those numbers and what it passes to the next layer.",
     init: (d) => ({
       ...settings(d, true),
       depth: 2,

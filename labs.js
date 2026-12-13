@@ -63,7 +63,8 @@ const acc = (pts, f) => pts.reduce((a, p) => a + ((f(p.x, p.y) >= 0.5 ? 1 : 0) =
 // =====================================================================
 reg({
   id: "exec-order", part: "sql", sec: "sql-order-of-execution", title: "Put SQL in execution order",
-  blurb: "Tap the clauses in the order the engine logically runs them, then check. The explanation for each step appears as you get it right.",
+  blurb: "Why can a query start with SELECT when the database needs the source table first?",
+  intro: "Put the clauses in logical order. At each step, think about whether SQL is working with raw rows, complete groups or the final result.",
   keywords: "order of execution from where group by having select qualify",
   thumb: thumb('<rect width="300" height="118" fill="var(--surface)"/>' + ["FROM", "WHERE", "GROUP BY", "SELECT", "ORDER BY"].map((t, i) => '<rect x="' + (18 + i * 54) + '" y="' + (28 + i * 12) + '" width="50" height="26" rx="5" fill="' + (i === 3 ? "#c9a227" : "var(--navy2)") + '"/><text x="' + (43 + i * 54) + '" y="' + (45 + i * 12) + '" font-size="9" font-family="JetBrains Mono" fill="#fff" text-anchor="middle">' + t + "</text>").join("")),
   render(root) {
@@ -88,7 +89,8 @@ reg({
 
 reg({
   id: "joins", part: "sql", sec: "sql-joins-and-grain-explained", title: "Join visualizer and fan-out",
-  blurb: "Change the ticket rows and the join type and watch the result grain. The naive SUM(mrr) shows exactly how fan-out inflates totals.",
+  blurb: "A new support ticket made revenue go up in a report. Find the repeated bill behind the jump.",
+  intro: "Read the accounts and tickets side by side. An account with several tickets can produce several joined rows, each carrying the same monthly charge.",
   keywords: "inner left right full outer cross semi anti join fan-out grain",
   thumb: thumb('<rect width="300" height="118" fill="var(--surface)"/><circle cx="125" cy="59" r="40" fill="var(--navy2)" opacity=".85"/><circle cx="175" cy="59" r="40" fill="#c9a227" opacity=".8"/><text x="105" y="63" fill="#fff" font-size="12" font-family="Inter">A</text><text x="190" y="63" fill="#1f3864" font-size="12" font-family="Inter">B</text>'),
   render(root) {
@@ -126,7 +128,8 @@ reg({
 
 reg({
   id: "null-logic", part: "sql", sec: "sql-operator-precedence-and-null-logic", title: "NULL logic tester",
-  blurb: "Three-valued logic, the NOT IN trap, and how aggregates treat NULL, with your own values.",
+  blurb: "A single missing value can change which rows a filter keeps. Explore SQL’s third answer, unknown.",
+  intro: "Type a value that is absent from the list and add NULL to the list. Inspect each comparison to see why NOT IN can stop returning true.",
   keywords: "null three valued logic not in coalesce count avg",
   thumb: thumb('<rect width="300" height="118" fill="var(--surface)"/>' + ["TRUE", "NULL", "FALSE"].map((t, i) => ["TRUE", "NULL", "FALSE"].map((u, j) => '<rect x="' + (90 + j * 42) + '" y="' + (14 + i * 31) + '" width="38" height="27" rx="4" fill="' + (i === 1 || j === 1 ? "#c9a227" : "var(--navy2)") + '" opacity="' + (i === 1 || j === 1 ? ".75" : ".9") + '"/>').join("")).join("")),
   render(root) {
@@ -155,7 +158,8 @@ reg({
 
 reg({
   id: "windows", part: "sql", sec: "window-functions-deep-dive", title: "Window function playground",
-  blurb: "Edit the rows, toggle PARTITION BY, and compare ROW_NUMBER, RANK, DENSE_RANK, running totals with ROWS vs RANGE, LAG and moving averages side by side.",
+  blurb: "Rank ties, look back one row and calculate a running total without losing individual records.",
+  intro: "Edit two values to make a tie. Compare the next position assigned by RANK and DENSE_RANK, then switch on group boundaries to restart the count.",
   keywords: "window row_number rank dense_rank lag lead running total rows range frame last_value",
   thumb: thumb('<rect width="300" height="118" fill="var(--surface)"/>' + [30, 46, 46, 70, 88, 60, 94].map((h, i) => '<rect x="' + (40 + i * 32) + '" y="' + (100 - h) + '" width="22" height="' + h + '" fill="var(--navy2)"/>').join("") + '<polyline points="51,92 83,74 115,58 147,40 179,24 211,14 243,6" fill="none" stroke="#c9a227" stroke-width="3"/>'),
   render(root) {
@@ -190,7 +194,8 @@ reg({
 // =====================================================================
 reg({
   id: "excel-refs", part: "excel", sec: "references-explained-with-a-worked-grid", title: "Copy a formula, watch the $ signs",
-  blurb: "Type a formula for the source cell and see exactly what Excel writes into every cell you fill to. Locked parts are highlighted.",
+  blurb: "What should move when you copy a formula? Watch the row and column references change across a grid.",
+  intro: "Use the price grid to follow one reference across a row and down a column. A dollar sign fixes the part that comes immediately after it.",
   keywords: "absolute relative mixed reference dollar f4",
   thumb: thumb('<rect width="300" height="118" fill="var(--surface)"/>' + [0, 1, 2].map((r) => [0, 1, 2, 3].map((c) => '<rect x="' + (50 + c * 52) + '" y="' + (14 + r * 30) + '" width="50" height="28" fill="' + (r === 0 && c === 0 ? "#c9a227" : "var(--bg)") + '" stroke="var(--line)"/>').join("")).join("") + '<text x="62" y="32" font-size="10" font-family="JetBrains Mono" fill="#1f3864">$A$1</text>'),
   render(root) {
@@ -219,7 +224,8 @@ reg({
 
 reg({
   id: "lookup-tiers", part: "excel", sec: "lookups-explained", title: "XLOOKUP match modes",
-  blurb: "Slide a sale amount through a tier table and see which row exact, next-smaller and next-larger matching return.",
+  blurb: "A sale falls between two tiers. Which threshold should determine the reward?",
+  intro: "Read the tier labels as minimum spending amounts. Test an exact boundary and then move slightly above it to see why the matching rule matters.",
   keywords: "xlookup approximate match tier vlookup true match_mode",
   thumb: thumb('<rect width="300" height="118" fill="var(--surface)"/>' + [0, 1, 2, 3].map((i) => '<rect x="60" y="' + (12 + i * 24) + '" width="180" height="20" rx="3" fill="' + (i === 2 ? "#c9a227" : "var(--navy2)") + '" opacity="' + (i === 2 ? 1 : 0.8) + '"/>').join("") + '<path d="M250 70 l14 -6 v12z" fill="#c9a227"/>'),
   render(root) {
@@ -268,7 +274,8 @@ const rmse = (f, xs, ys) => Math.sqrt(xs.reduce((s, x, i) => s + (f(x) - ys[i]) 
 
 reg({
   id: "overfit", part: "ml", sec: "core-concepts-generalization", title: "Overfitting and regularization",
-  blurb: "Fit polynomials of rising degree to noisy data. Watch training error fall while test error turns back up, then add a ridge penalty to rein it in.",
+  blurb: "A curve can pass close to every training point and still make poor predictions. Find where extra bends stop helping.",
+  intro: "Increase the degree of the curve one step at a time. Compare the error on the dots used for fitting with the error on examples the model has never seen.",
   keywords: "overfitting underfitting bias variance polynomial ridge regularization",
   thumb: thumb('<rect width="300" height="118" fill="var(--surface)"/><path d="M10 80 C60 10 100 10 150 59 S240 108 290 40" fill="none" stroke="var(--steel)" stroke-dasharray="5 4"/><path d="M10 82 C30 20 50 90 80 30 S120 100 150 50 S190 10 210 90 S260 30 290 44" fill="none" stroke="#c9a227" stroke-width="3"/>' + [20, 55, 90, 130, 170, 205, 240, 275].map((x, i) => '<circle cx="' + x + '" cy="' + [70, 28, 36, 52, 92, 88, 60, 38][i] + '" r="4" fill="var(--navy2)"/>').join("")),
   render(root) {
@@ -315,7 +322,8 @@ reg({
 
 reg({
   id: "gradient-descent", part: "ml", sec: "core-concepts-generalization", title: "Gradient descent",
-  blurb: "Tap the loss landscape to choose a starting point, then step downhill. Change the learning rate and momentum to see steady descent, zig-zags and divergence.",
+  blurb: "Can an update be too big? Follow a pair of weights as they move across a map of prediction error.",
+  intro: "Select a starting point on the plot. Each step changes the two weights in an attempt to lower the error. A step that travels too far can cross the valley.",
   keywords: "gradient descent learning rate momentum loss optimizer",
   thumb: thumb('<rect width="300" height="118" fill="var(--surface)"/>' + [90, 70, 50, 30, 14].map((r) => '<ellipse cx="150" cy="59" rx="' + r * 1.6 + '" ry="' + r * 0.6 + '" fill="none" stroke="var(--steel)" opacity=".6"/>').join("") + '<polyline points="40,30 70,80 95,40 118,70 135,52 146,61 150,59" fill="none" stroke="#c9a227" stroke-width="3"/>'),
   render(root) {
@@ -372,7 +380,8 @@ reg({
 const Phi = (z) => { const t = 1 / (1 + 0.2316419 * Math.abs(z)); const d = 0.3989423 * Math.exp((-z * z) / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; };
 reg({
   id: "threshold", part: "ml", sec: "evaluation-metrics", title: "Threshold, confusion matrix and ROC",
-  blurb: "A churn model scores 10,000 customers. Move the threshold and watch precision, recall and the ROC point move; set costs to find the most profitable cutoff.",
+  blurb: "A call costs money and a missed cancellation costs business. Find a cutoff that balances those mistakes.",
+  intro: "Imagine a model has scored 10,000 customers. Move the cutoff to change who gets flagged, then compare the calls you would make with the customers you would miss.",
   keywords: "threshold precision recall f1 roc auc confusion matrix imbalance cost",
   thumb: thumb('<rect width="300" height="118" fill="var(--surface)"/><path d="M10 110 C60 110 70 20 110 20 S160 110 200 110Z" fill="var(--navy2)" opacity=".55"/><path d="M110 110 C150 110 170 40 200 40 S250 110 290 110Z" fill="#c9a227" opacity=".7"/><line x1="165" y1="6" x2="165" y2="112" stroke="var(--red)" stroke-width="2.5"/>'),
   render(root) {
@@ -425,7 +434,8 @@ reg({
 
 reg({
   id: "kmeans", part: "ml", sec: "unsupervised-learning", title: "K-means, step by step",
-  blurb: "Alternate the assign and update steps yourself, change k, and tap to add points. Inertia shows the objective falling.",
+  blurb: "Do the dots move toward the centers, or do the centers move toward the dots? Take one step at a time.",
+  intro: "Assign each dot to its closest center. Now calculate the average location of each group and watch the centers move to those positions.",
   keywords: "k-means clustering centroids inertia elbow",
   thumb: thumb('<rect width="300" height="118" fill="var(--surface)"/>' + [[70, 40, "var(--navy2)"], [150, 80, "#c9a227"], [230, 36, "var(--steel)"]].map(([x, y, c], k) => Array.from({ length: 9 }, (_, i) => '<circle cx="' + (x + Math.cos(i * 2.1 + k) * (8 + (i % 3) * 7)) + '" cy="' + (y + Math.sin(i * 2.1 + k) * (6 + (i % 3) * 6)) + '" r="3.5" fill="' + c + '"/>').join("") + '<path d="M' + (x - 7) + " " + (y - 7) + "l14 14M" + (x + 7) + " " + (y - 7) + 'l-14 14" stroke="var(--ink)" stroke-width="3"/>').join("")),
   render(root) {
@@ -485,7 +495,8 @@ const treePred = (t, x, y) => { while (!t.leaf) t = (t.f === "x" ? x : y) <= t.t
 const leaves = (t) => (t.leaf ? 1 : leaves(t.l) + leaves(t.r));
 reg({
   id: "decision-tree", part: "ml", sec: "tree-based-models", title: "Decision tree splits",
-  blurb: "Grow a classification tree one level at a time. Each split is one axis-parallel cut chosen to minimize Gini impurity; deep trees memorize noise.",
+  blurb: "A tree divides a cloud of colored dots into boxes. Which cut should it make first?",
+  intro: "Begin with a single split and inspect the colors on either side. Each additional level gives the tree another chance to separate mixed groups.",
   keywords: "decision tree gini impurity depth min_samples_leaf split",
   thumb: thumb('<rect width="300" height="118" fill="var(--surface)"/><rect x="0" y="0" width="120" height="118" fill="var(--navy2)" opacity=".25"/><rect x="120" y="0" width="180" height="60" fill="#c9a227" opacity=".35"/><rect x="120" y="60" width="90" height="58" fill="var(--navy2)" opacity=".25"/><rect x="210" y="60" width="90" height="58" fill="#c9a227" opacity=".35"/><path d="M120 0V118M120 60H300M210 60V118" stroke="var(--ink)" stroke-width="2"/>'),
   render(root) {
@@ -510,7 +521,8 @@ reg({
 
 reg({
   id: "knn", part: "ml", sec: "classification-models", title: "K-nearest neighbors",
-  blurb: "Slide k from 1 to 75 and watch the boundary go from jagged to smooth. Tap anywhere to see the k neighbors that vote.",
+  blurb: "Tap a location to ask nearby dots which color it should be. How much does the size of the vote matter?",
+  intro: "Choose a point close to the boundary. The nearest examples vote on its color, so increasing the number of voters can change its predicted group.",
   keywords: "knn k nearest neighbors distance vote",
   thumb: thumb('<rect width="300" height="118" fill="var(--surface)"/>' + Array.from({ length: 14 }, (_, i) => '<circle cx="' + (150 + Math.cos(i) * (20 + i * 4)) + '" cy="' + (59 + Math.sin(i * 1.7) * (14 + i * 2)) + '" r="4" fill="' + (i % 3 ? "var(--navy2)" : "#c9a227") + '"/>').join("") + '<circle cx="150" cy="59" r="34" fill="none" stroke="var(--red)" stroke-dasharray="4 3" stroke-width="2"/><circle cx="150" cy="59" r="5" fill="var(--red)"/>'),
   render(root) {
@@ -549,7 +561,8 @@ function regTree(xs, rs, depth, minLeaf = 3) {
 }
 reg({
   id: "boosting", part: "ml", sec: "tree-based-models", title: "Gradient boosting, tree by tree",
-  blurb: "Each new shallow tree fits what the ensemble still gets wrong. Change the number of trees, learning rate and depth, and watch validation error find its minimum.",
+  blurb: "What can a second tree learn from the first tree’s mistakes? Inspect the corrections as they accumulate.",
+  intro: "Begin with one guess for everyone. Each tree studies the errors left by the previous guesses and supplies a correction. The learning rate controls how much to keep.",
   keywords: "gradient boosting residuals learning rate early stopping xgboost lightgbm",
   thumb: thumb('<rect width="300" height="118" fill="var(--surface)"/>' + Array.from({ length: 30 }, (_, i) => '<circle cx="' + (10 + i * 9.6) + '" cy="' + (59 - Math.sin(i / 4.5) * 30 - i * 0.6 + ((i * 7) % 5) * 2) + '" r="3" fill="var(--steel)"/>').join("") + '<path d="M10 59H70V35H130V40H190V75H250V52H290" fill="none" stroke="#c9a227" stroke-width="3"/>'),
   render(root) {
@@ -599,7 +612,8 @@ reg({
 
 reg({
   id: "neural-net", part: "ml", sec: "neural-networks-and-deep-learning", title: "Train a neural network",
-  blurb: "A small network learns the two-moons boundary live in your browser. Change hidden units, layers, activation and learning rate, then press Train.",
+  blurb: "Can a network draw a curved boundary between two crescents of dots? Watch the regions change as it trains.",
+  intro: "The horizontal and vertical positions are the inputs. The dot’s color is the answer. Train a narrow network first and look for the arc it struggles to follow.",
   keywords: "neural network mlp hidden layer activation relu tanh backpropagation adam epoch",
   thumb: thumb('<rect width="300" height="118" fill="var(--surface)"/>' + [[60, [30, 59, 88]], [150, [20, 45, 72, 98]], [240, [59]]].map(([x, ys], li, L) => ys.map((y) => (li < 2 ? L[li + 1][1].map((y2) => '<line x1="' + x + '" y1="' + y + '" x2="' + L[li + 1][0] + '" y2="' + y2 + '" stroke="var(--line)"/>').join("") : "") + '<circle cx="' + x + '" cy="' + y + '" r="9" fill="' + (li === 2 ? "#c9a227" : "var(--navy2)") + '"/>').join("")).join("")),
   render(root) {

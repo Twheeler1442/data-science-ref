@@ -158,11 +158,11 @@ FG.sectionText = (id) => { const s = SEC[id]; return s ? s.title + "\n" + s.bloc
 // ---------------- search ----------------
 let IDX = [];
 function buildIndex() {
-  IDX = ORDER.map((id) => { const s = SEC[id]; const text = s.blocks.map(blockText).join(" • "); return { id, part: s.part, title: s.title, lt: s.title.toLowerCase(), text, low: text.toLowerCase() }; });
-  IDX.push({id:"start",part:"lab",title:"Start with a question",lt:"start with a question",text:"Choose a dataset, goal and model.",low:"beginner first start goals question teach me choose model inputs add variables"});
-  IDX.push({id:"scale",part:"lab",title:"Learn normalization",lt:"learn normalization",text:"Compare raw values, 0–1 normalization and standardization.",low:"normalization standardization scale variance z scores inputs features"});
-  IDX.push({id:"build", part:"lab", title:"From dataset to model",lt:"from dataset to model",text:"Open a CSV, choose inputs and trace neural network layers.",low:"dataset csv select features variables input layer layers neural network feature engineering scaling one hot leakage target calculate"});
-  FG.labs.forEach((l) => IDX.push({ id: "lab-" + l.id, part: "lab", title: "Lab: " + l.title, lt: ("lab " + l.title).toLowerCase(), text: l.blurb, low: (l.blurb + " " + (l.keywords || "")).toLowerCase() }));
+  IDX = ORDER.map((id) => { const s = SEC[id]; const text = [s.summary, ...s.blocks.map(blockText)].filter(Boolean).join(" • "); return { id, part: s.part, title: s.title, lt: s.title.toLowerCase(), text, low: text.toLowerCase() }; });
+  IDX.push({id:"start",part:"lab",title:"Start with a question",lt:"start with a question",text:"Match a question about your data to a method that can answer it.",low:"beginner first start goals question teach me choose model inputs add variables"});
+  IDX.push({id:"scale",part:"lab",title:"Learn normalization",lt:"learn normalization",text:"See where one value falls between the minimum and maximum or how far it sits from the average.",low:"normalization standardization scale variance z scores inputs features"});
+  IDX.push({id:"build", part:"lab", title:"From dataset to model",lt:"from dataset to model",text:"Paste spreadsheet rows, build a formula and test whether the new column helps a model predict.",low:"dataset csv select features variables input layer layers neural network feature engineering scaling one hot leakage target calculate"});
+  FG.labs.forEach((l) => IDX.push({ id: "lab-" + l.id, part: "lab", title: "Lab: " + l.title, lt: ("lab " + l.title).toLowerCase(), text: l.blurb, low: [l.blurb, l.intro, l.keywords].join(" ").toLowerCase() }));
   const stepText = (steps) => steps.map((s) => [s.h, ...(Array.isArray(s.body) ? s.body : [s.body || ""]), s.q, ...(s.choices || []), s.why].filter(Boolean).map(plain).join(" ")).join(" \u2022 ");
   (FG.lessons || []).forEach((l) => { const t = stepText(l.steps); IDX.push({ id: "lesson-" + l.id, part: "lesson", title: "Lesson: " + l.title, lt: ("lesson " + l.title).toLowerCase(), text: t, low: t.toLowerCase() }); });
   (FG.cases || []).forEach((c) => { const t = c.blurb + " " + c.tag + " " + c.tables.join(" ") + " " + stepText(c.steps); IDX.push({ id: "case-" + c.id, part: "case", title: "Case: " + c.title, lt: ("case " + c.title + " " + c.tag).toLowerCase(), text: t, low: t.toLowerCase() }); });
@@ -248,7 +248,7 @@ FG.labFor = (secId) => FG.labs.filter((l) => l.sec === secId);
 function renderLearnIndex() {
   const total = ORDER.length, read = ORDER.filter((id) => S.read[id]).length;
   const nl = (FG.lessons || []).find((l) => !FG.lessonDone(l.id));
-  learnShell("", '<div class="crumb"><button class="btn sm menubtn">Contents</button></div><div class="partintro"><h1>Learn</h1><p class="lead">Start with a guided lesson, or read the full reference.</p></div><div class="hubles"><div class="row" style="justify-content:space-between"><h2>Guided lessons</h2><a class="btn sm" href="#lessons">All ' + (FG.lessons || []).length + " lessons</a></div>" + (FG.lessonPathHTML ? FG.lessonPathHTML() : "") + (nl ? '<p style="margin-top:14px"><a class="btn gold" href="#lesson-' + nl.id + '">Next lesson: ' + esc(nl.title) + "</a></p>" : "") + '</div><div class="partintro" style="margin-top:34px"><h2>Reference</h2><p class="muted">Five parts, ' + total + " sections. You have read " + read + ".</p>" +
+  learnShell("", '<div class="crumb"><button class="btn sm menubtn">Contents</button></div><div class="partintro"><h1>Learn</h1><p class="lead">Choose a lesson to work through an example. If you already know what you need, jump to a reference section for a formula, command or worked solution.</p></div><div class="hubles"><div class="row" style="justify-content:space-between"><h2>Guided lessons</h2><a class="btn sm" href="#lessons">All ' + (FG.lessons || []).length + " lessons</a></div>" + (FG.lessonPathHTML ? FG.lessonPathHTML() : "") + (nl ? '<p style="margin-top:14px"><a class="btn gold" href="#lesson-' + nl.id + '">Next lesson: ' + esc(nl.title) + "</a></p>" : "") + '</div><div class="partintro" style="margin-top:34px"><h2>Reference</h2><p class="muted">Five parts, ' + total + " sections. You have read " + read + ".</p>" +
     (S.last && SEC[S.last] ? '<p><a class="btn pri" href="#' + S.last + '">Continue: ' + esc(SEC[S.last].title) + "</a></p>" : "") + "</div>" +
     C.parts.map((p) => '<h2 style="margin-top:34px"><a href="#' + p.id + '" style="text-decoration:none;color:inherit">Part ' + PART_META[p.id].tag + " · " + esc(p.title) + '</a></h2><p class="muted">' + esc(p.subtitle) + '</p><div class="seclist">' +
       p.sections.map((s, i) => '<a href="#' + s.id + '" class="' + (S.read[s.id] ? "read" : "") + '"><span class="n">' + String(i + 1).padStart(2, "0") + "</span><span>" + esc(s.title) + (S.read[s.id] ? ' <span class="pill">read</span>' : "") + "</span></a>").join("") + "</div>").join(""));
@@ -258,7 +258,7 @@ function renderPart(pid) {
   const labs = FG.labs.filter((l) => l.part === pid || (pid === "ml" && l.part === "nn"));
   learnShell(pid, '<div class="crumb"><button class="btn sm menubtn">Contents</button><a href="#learn">Reference</a></div><div class="partintro"><div class="pkick">Part ' + PART_META[pid].tag + "</div><h1>" + esc(p.title) + '</h1><p class="lead">' + esc(p.subtitle) + "</p>" + p.intro.map((t) => "<p>" + md(t) + "</p>").join("") +
     '<div class="row"><a class="btn pri" href="#' + p.sections[0].id + '">Start reading</a><a class="btn" href="#quiz" data-quizpart="' + pid + '">Quiz this part</a></div></div>' +
-    '<h2 style="margin-top:30px">Sections</h2><div class="seclist">' + p.sections.map((s, i) => '<a href="#' + s.id + '" class="' + (S.read[s.id] ? "read" : "") + '"><span class="n">' + String(i + 1).padStart(2, "0") + "</span><span>" + esc(s.title) + "</span></a>").join("") + "</div>" +
+    '<h2 style="margin-top:30px">Sections</h2><div class="seclist">' + p.sections.map((s, i) => '<a href="#' + s.id + '" class="' + (S.read[s.id] ? "read" : "") + '"><span class="n">' + String(i + 1).padStart(2, "0") + "</span><span>" + esc(s.title) + (s.summary ? '<small class="section-summary">' + esc(s.summary) + "</small>" : "") + "</span></a>").join("") + "</div>" +
     (labs.length ? '<h2 style="margin-top:30px">Labs for this part</h2><div class="cards">' + labs.map(labTile).join("") + "</div>" : ""));
   $$("[data-quizpart]", view).forEach((a) => a.addEventListener("click", () => (FG.quizPreset = { part: a.dataset.quizpart })));
 }
@@ -315,7 +315,7 @@ function renderLab(id) {
     return;
   }
   const sec = SEC[l.sec];
-  view.innerHTML = '<div class="wrap"><div class="crumb"><a href="#labs">Labs</a><span>' + esc(PART_META[l.part].short) + '</span></div><div class="labhead"><div><h1>' + esc(l.title) + "</h1><p>" + esc(l.blurb) + '</p></div><div class="row">' +
+  view.innerHTML = '<div class="wrap"><div class="crumb"><a href="#labs">Labs</a><span>' + esc(PART_META[l.part].short) + '</span></div><div class="labhead"><div><h1>' + esc(l.title) + "</h1><p>" + esc(l.intro || l.blurb) + '</p></div><div class="row">' +
     (sec ? '<a class="btn sm" href="#' + sec.id + '">Read: ' + esc(sec.title) + "</a>" : "") + '<button class="btn sm ai-only" id="labask">Ask Claude</button></div></div><div id="labroot"></div></div>';
   try { l.render($("#labroot")); FG.studio.mountGuide({ lab: l, root: $("#labroot") }); } catch (e) { console.error(e); $("#labroot").innerHTML = '<div class="msg bad">This lab hit an error: ' + esc(e.message) + "</div>"; }
   $("#labask").addEventListener("click", () => FG.ask({ title: l.title, context: l.blurb + "\n\n" + (sec ? FG.sectionText(sec.id).slice(0, 5000) : ""), starter: "What should I try in this lab to understand the idea best?" }));
@@ -403,6 +403,9 @@ FG.ask = (ctx) => {
 
 // ---------------- routing ----------------
 function setTab(t) { $$("[data-tab]").forEach((a) => a.classList.toggle("on", a.dataset.tab === t)); }
+const siteTitle = document.title;
+const description = $('meta[name="description"]');
+const siteDescription = description.content;
 function route() {
   if (!C) return;
   FG.studio?.dispose?.();
@@ -422,6 +425,14 @@ function route() {
   else if (h.startsWith("case-")) { setTab("cases"); FG.renderCase(view, h.slice(5)); window.scrollTo(0, 0); }
   else if (FG.routes[h]) { setTab(h === "interview" || h.startsWith("iv-") ? "interview" : "practice"); FG.routes[h](view); window.scrollTo(0, 0); }
   else { setTab("home"); renderHome(); }
+  // Use the specific page when someone bookmarks a lesson or opens several tabs.
+  const home = !h || h === "home";
+  const heading = !home && $("h1", view)?.textContent.trim();
+  document.title = heading ? heading + " · Data Field Guide" : siteTitle;
+  const lab = h.startsWith("lab-") && FG.labs.find(l => l.id === h.slice(4));
+  const example = h.startsWith("case-") && FG.cases.find(c => c.id === h.slice(5));
+  const pageLead = $(".partintro .lead, .labhead p, .learn-start > p, .exp-banner p, .ds-lead", view);
+  description.content = lab?.blurb || example?.blurb || SEC[h]?.summary || pageLead?.textContent.trim() || siteDescription;
   view.focus({ preventScroll: true });
 }
 FG.route = route;

@@ -10,8 +10,8 @@
       sec: "sql-order-of-execution",
       art: "filter",
       title: "Filter and sort with SQL",
-      blurb:
-        "Pick a measure and a cutoff. Build a result one clause at a time, including a tie-breaker for the top rows.",
+      blurb: "Build a top-ten list that gives the same result even when two values tie.",
+      intro: "Choose the measurement you want to rank. Return it alongside each ID, filter out rows below the cutoff and give SQL a second sorting rule for ties.",
       keywords: "SQL SELECT LIMIT FROM WHERE ORDER BY filter",
       fields: ({ s, d }) =>
         select(s, "v", "Measurement", d.numeric, d.fields[s.v]) +
@@ -60,7 +60,8 @@
       sec: "aggregation-and-grouping",
       art: "bars",
       title: "Group, aggregate and filter",
-      blurb: "Compare measurements by segment or test arm. Decide when to use WHERE and when to use HAVING.",
+      blurb: "Which groups are large enough to report? Learn when to filter individual records and when to filter totals.",
+      intro: "Put rows with a shared label together. Give each group a count and an average before deciding which groups meet the reporting rule.",
       keywords: "SQL GROUP BY count average mean HAVING aggregate ROUND",
       fields: ({ s, d }) =>
         select(
@@ -111,8 +112,8 @@
       sec: "sql-joins-and-grain-explained",
       art: "join",
       title: "Audit a one-to-many join",
-      blurb:
-        "Find duplicated IDs and missing histories with real joins. Restore one row per observation before computing a rate.",
+      blurb: "Find the records that vanish or appear twice when one ID has several matching events.",
+      intro: "Count the original IDs first. After the join, compare that count with the number of result rows and look for an ID with no history.",
       keywords: "SQL LEFT JOIN inner fan out duplicates count distinct NULL",
       fields: ({ s, d }) => select(s, "v", "Outcome to audit", [d.amount, d.label], d.fields[s.v]),
       tasks({ s }) {
@@ -148,8 +149,8 @@
       sec: "window-functions-deep-dive",
       art: "rank",
       title: "Rank within groups",
-      blurb:
-        "Build a leaderboard for each segment. Use a window function, a CTE and a deterministic top-k filter.",
+      blurb: "Find the top few records in every group, including groups that would never make the overall top ten.",
+      intro: "Sort the rows inside each segment. ROW_NUMBER starts counting again at each boundary, so you can keep the first few positions in every segment.",
       keywords: "SQL ROW_NUMBER partition over window rank top k CTE",
       fields: ({ s, d }) =>
         select(s, "v", "Rank by", d.numeric, d.fields[s.v]) + select(s, "k", "Rows per segment", [1, 3, 5, 10]),
@@ -189,8 +190,8 @@
       sec: "sql-for-ml-feature-patterns",
       art: "join",
       title: "Build a feature with SQL",
-      blurb:
-        "Aggregate past events, handle missing history and take the verified feature into a model on the same rows.",
+      blurb: "Turn a second table of earlier events into one new column a model can use.",
+      intro: "An ID may have several earlier measurements. Average those readings first, then join the result back so each original row gets one value.",
       keywords: "SQL feature engineering CTE coalesce left join prediction leakage",
       fields: ({ d }) =>
         hint(

@@ -1,6 +1,8 @@
 // Optional browser tests. Serve the repository root over HTTP first.
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
+const { readFileSync } = require("node:fs");
+const { join } = require("node:path");
 const base = process.env.GUIDE_URL || "http://127.0.0.1:8000/";
 async function main() {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
@@ -31,8 +33,33 @@ async function main() {
         el.value = val;
         el.dispatchEvent(new Event("input", { bubbles: true }));
       }, v);
-    const labs = await page.evaluate(() => FG.labs.map((l) => ({ id: l.id, part: l.part, guided: l.guided })));
+    const labs = await page.evaluate(() =>
+      FG.labs.map(({ id, part, guided, blurb, intro }) => ({ id, part, guided, blurb, intro })),
+    );
     assert.equal(labs.length, 36);
+    const directory = readFileSync(join(__dirname, "..", "LABS.md"), "utf8");
+    const links = [...directory.matchAll(/\/#lab-([\w-]+)\) — (.+)/g)];
+    assert.deepEqual(links.map((m) => m[1]).sort(), labs.map((l) => l.id).sort());
+    const descriptions = [
+      ...links.map((m) => m[2]),
+      ...labs.flatMap(({ blurb, intro }) => [blurb, intro]),
+      ...(await page.evaluate(() => FG.cases.map((c) => c.blurb))),
+    ];
+    for (const part of ["shortcuts", "sql", "python", "excel", "ml"]) {
+      await goto(part);
+      const cards = page.locator(".seclist a");
+      const summaries = await cards.locator(".section-summary").allTextContents();
+      assert.ok(summaries.length > 0);
+      assert.equal(summaries.length, await cards.count());
+      descriptions.push(...summaries);
+    }
+    const unique = new Set();
+    for (const copy of descriptions) {
+      assert.ok(copy?.trim());
+      const normalized = copy.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+      assert.ok(!unique.has(normalized), "Repeated description: " + copy);
+      unique.add(normalized);
+    }
     await goto("labs");
     await page.click('[data-group="stats"]');
     assert.equal(await page.locator(".tile").count(), 9);
@@ -147,6 +174,8 @@ async function main() {
       for (const lab of labs) {
         await goto("lab-" + lab.id);
         assert.equal(await page.locator("#labroot").count(), 1, lab.id);
+        assert.equal(await page.textContent(lab.guided ? ".exp-intro" : ".labhead p"), lab.intro);
+        assert.equal(await page.getAttribute('meta[name="description"]', "content"), lab.blurb);
         if (lab.guided) {
           await page.waitForSelector(".exp-results .exp-panel");
           if (width === 390) {

@@ -189,7 +189,7 @@
     const index = L.labs.indexOf(lab) + 1;
     root.innerHTML = `<div class="exp-spread exp-crumb"><div><a href="#labs">Labs</a> / ${L.groups[lab.part]} / ${String(index).padStart(2, "0")}</div>
       <div class="row">${lesson ? `<a href="#lesson-${lesson.id}">Related lesson</a>` : ""}${btn("reset", "Reset lab")}</div></div>
-      <h1>${esc(lab.title)}</h1><p class="exp-intro">${esc(lab.blurb)}</p>
+      <h1>${esc(lab.title)}</h1><p class="exp-intro">${esc(lab.intro || lab.blurb)}</p>
       <button class="exp-toggle" data-action="data-toggle" aria-expanded="false" aria-controls="exp-source-panel">
         <span>${d.name} · ${d.n} rows · Seed ${d.seed}</span><b>Data ＋</b></button>
       <div class="exp-dataset" id="exp-source-panel">

@@ -101,11 +101,11 @@
     const topics = { all: "All topics", ...L.groups };
     view.innerHTML = `<div class="wrap exp-catalog">
       <div class="exp-spread exp-banner"><div><h1>Interactive labs</h1>
-      <p>Choose a dataset, write SQL and train models on the same rows. Each guided lab walks through your results.</p></div>
+      <p>Choose one of ${L.labs.length} guided labs to work with a dataset, or try a quick simulation to see how one decision changes a chart, query or formula.</p></div>
       <div><b>${checked()} / ${L.labs.length} guided labs complete</b>
       ${next ? `<a class="btn pri sm" href="#lab-${next.id}">${checked() ? "Continue" : "Start"} · ${esc(next.title)} →</a>` : ""}</div></div>
       <div class="teach-actions"><a href="#start" class="btn pri">Start with a question →</a><a class="btn" href="#scale">Learn normalization</a></div>
-      <a href="#build" class="ds-banner"><strong>From dataset to model →</strong><span>Open a CSV or use a sample. Choose inputs, calculate features and train a network layer by layer.</span></a>
+      <a href="#build" class="ds-banner"><strong>From dataset to model →</strong><span>Have a spreadsheet? Select the answer column, turn a pair of measurements into an input and test the result on rows the model hasn’t seen.</span></a>
       <div class="exp-spread exp-filter"><div class="row">${Object.entries(topics)
         .map(([k, name]) => `<button data-group="${k}" aria-pressed="${k === "all"}">${name}</button>`)
         .join("")}</div><input type="search" placeholder="Find a lab…" aria-label="Filter labs"></div>
@@ -116,7 +116,7 @@
       const terms = search.value.toLowerCase().trim().split(/\s+/);
       const fits = (l) =>
         (active === "all" || active === l.part) &&
-        terms.every((t) => [l.title, l.blurb, l.keywords, L.groups[l.part]].join(" ").toLowerCase().includes(t));
+        terms.every((t) => [l.title, l.blurb, l.intro, l.keywords, L.groups[l.part]].join(" ").toLowerCase().includes(t));
       const section = (heading, labs) =>
         labs.length
           ? `<div class="section-band"><h2>${esc(heading)} <small>${labs.length}</small></h2></div><div class="cards">${labs.map(F.labTile).join("")}</div>`
@@ -153,7 +153,7 @@
       x = sequence(68, (i) => 800 + i * 38),
       e = x.map(() => F.gauss(rng));
     el.innerHTML = `<div class="exp-spread"><span class="exp-kicker">Live experiment</span><span class="exp-live">Simulated</span></div>
-      <h2>Does floor area predict price?</h2>
+      <h2>How much can size tell you about price?</h2>
       <div class="exp-home-plot"></div>
       <label class="exp-input"><span>Price noise <output></output></span>
       <input type="range" aria-label="Price noise in thousands of dollars" min="0" max="90" step="5" value="45"></label>
@@ -190,8 +190,8 @@
     const done = checked();
     view.innerHTML = `<section class="hero exp-home"><div class="wrap">
       <div class="exp-home-copy"><div class="exp-kicker">Data Field Guide</div>
-      <h1>Learn data science by <em>experimenting.</em></h1>
-      <p class="lede">Write SQL, test a hypothesis and train a neural network. Choose the variables and follow the math behind every result.</p>
+      <h1>How does a model <em>make a prediction?</em></h1>
+      <p class="lede">Start with a row of data. Write a query to find the facts you need, test an idea with statistics or follow a number through a neural network.</p>
       <div class="row"><a class="btn gold" href="#start">Start with a question →</a>
       <a class="btn ghost" href="#labs">Explore ${F.labs.length} labs →</a>
       <a class="btn ghost" href="#build">Build from data</a>

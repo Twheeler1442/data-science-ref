@@ -263,8 +263,11 @@ print("MAE", metrics.mean_absolute_error(y[test], pred))`
       "regularization L2 coefficients slope features predict residuals train test " +
       (binary ? "sigmoid probability precision recall binary ROC" : "OLS multiple regression RMSE MAE R squared"),
     blurb: binary
-      ? "Predict an event, turn a score into a probability and choose a cutoff by inspecting the mistakes."
-      : "Fit a numeric outcome, inspect each coefficient and use a residual plot to see what the line missed.",
+      ? "A 60% estimate can lead to two different decisions. See how a cutoff turns a chance into a yes or no."
+      : "Break one numeric prediction into the amount each input adds or subtracts.",
+    intro: binary
+      ? "The model combines the inputs into one score and converts it to a probability. Pick a row, then change the cutoff and look for false alarms and missed events."
+      : "A model can give two related columns large weights that partly cancel out. A ridge penalty discourages large weights. See whether that helps on fresh rows.",
     init: (d) => settings(d, binary),
     change,
     controls: (c) =>
@@ -374,7 +377,8 @@ print("MAE", metrics.mean_absolute_error(y[test], pred))`
     sec: "tree-based-models",
     title: "Decision trees and random forests",
     keywords: "CART classification regression splits bootstrap ensemble random forest importance",
-    blurb: "Grow a tree, trace one row to a leaf, then see how averaging bootstrap trees changes your prediction.",
+    blurb: "Follow a row down a decision tree, then compare that one answer with the average from a forest.",
+    intro: "A split sends similar training rows down the same branch. Read the conditions your row satisfies and see which training outcomes contribute to its prediction.",
     init: (d) => ({ ...settings(d, true), scale: false }),
     change,
     controls: (c) =>
@@ -477,8 +481,8 @@ print("MAE", metrics.mean_absolute_error(y[test], pred))`
     sec: "classification-models",
     title: "Nearest neighbors and scaling",
     keywords: "KNN Euclidean distance classification regression scaling standardization neighbors",
-    blurb:
-      "Decide which observations count as similar. Switch units, change k and inspect the exact rows behind a prediction.",
+    blurb: "Which past examples count as similar? A change of units can rearrange the entire list.",
+    intro: "Choose two measurements with different ranges. Compare distances in their original units and after scaling, then see which rows get a vote.",
     init: (d) => settings(d, true),
     change,
     controls: (c) =>
@@ -567,8 +571,8 @@ print("MAE", metrics.mean_absolute_error(y[test], pred))`
     sec: "unsupervised-learning",
     title: "Cluster real columns with k-means",
     keywords: "centroids K means unsupervised inertia elbow cluster segmentation",
-    blurb:
-      "Build segments from selected inputs. Compare cluster profiles, change k and see what gets lost in a two-dimensional projection.",
+    blurb: "Build groups from measurements you choose and write a plain-language description of each one.",
+    intro: "Leave the answer column aside. Decide which differences should count when grouping two rows, then inspect the typical values in each cluster.",
     init: (d) => ({ ...settings(d), target: "", features: d.features.slice(0, 3), k: 3, start: 1 }),
     controls: (c) =>
       range(c.s, "k", "Clusters k", 2, 7) +
@@ -671,8 +675,8 @@ print(df.groupby(km.labels_)[cols + ["${d.label}"]].mean())`,
     sec: "hyperparameter-tuning",
     title: "Compare models with cross-validation",
     keywords: "k-fold validation leaderboard hyperparameters train test leakage model selection",
-    blurb:
-      "Compare four algorithms on identical folds. Pick a winner using validation error, then reveal a separate test score.",
+    blurb: "Give four models the same practice tests. Check whether the winner depends on which rows you held back.",
+    intro: "Each round sets aside a different group of examples. Compare average errors across rounds before you look at the separate final test set.",
     init: (d) => ({ ...settings(d, true), reveal: false }),
     controls: (c) =>
       task(c) +

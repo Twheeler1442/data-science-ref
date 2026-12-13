@@ -204,13 +204,19 @@
           ? `Use <b>${esc(target)}</b> as the answer. ${binary ? `1 means yes (${esc(d.event.toLowerCase())}), 0 means no.` : `Record ${esc(d.value.toLowerCase())} for each row.`}`
           : task === 4
             ? "No answer column is required. Compare rows using measurements you choose."
-            : "Start with the measurements in your table. The lesson will show which columns to use and why.";
+            : ({
+                5: "Pair two measurements from each row. See whether larger values in one column tend to go with larger or smaller values in the other.",
+                6: "Pick one column. Study how its values differ, how sample averages move or how precisely you can estimate its center.",
+                7: "Compare the averages for " + d.groups.map(esc).join(", ") + ". A difference between these groups alone cannot tell you what caused it.",
+                8: "Choose the smallest improvement worth detecting. The more your measurements vary, the more rows you may need to see it.",
+                9: "Use observations for one row per ID and events for earlier records. Decide what the finished table should contain before writing a query."
+              })[task];
       const example = L.lessonRecipes[key][0],
         exampleKeys = [...example.keys, ...(warning ? ["variant"] : []), ...(task < 4 ? [target] : [])];
       view.innerHTML = `<div class="wrap learn-start">
       <div class="exp-kicker">Data Field Guide / Start here</div>
       <h1>What do you want to find out?</h1>
-      <p>Practice on simulated data. No file or code needed.</p>
+      <p>Pick a practice table and a goal. You’ll see which methods fit and why.</p>
       <section class="question-guide"><div class="question-body">
       ${pick(
         "1. Choose a dataset",
