@@ -53,6 +53,19 @@ async function main() {
       assert.equal(summaries.length, await cards.count());
       descriptions.push(...summaries);
     }
+    const lessons = await page.evaluate(() => FG.lessons.map(({ id, track, blurb }) => ({ id, track, blurb })));
+    assert.equal(lessons.length, 101);
+    descriptions.push(...lessons.map((lesson) => lesson.blurb));
+    await goto("lessons");
+    for (const width of [390, 1366]) {
+      await page.setViewportSize({ width, height: 930 });
+      for (const track of new Set(lessons.map((lesson) => lesson.track))) {
+        await page.click(`#ltr [data-v="${track}"]`);
+        const expected = lessons.filter((lesson) => lesson.track === track).map((lesson) => lesson.blurb);
+        assert.deepEqual(await page.locator(".lrow .lesson-summary").allTextContents(), expected);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), track);
+      }
+    }
     const unique = new Set();
     for (const copy of descriptions) {
       assert.ok(copy?.trim());
@@ -167,6 +180,7 @@ async function main() {
     await page.locator('#results a[href="#lab-welch"]').click();
     await page.waitForSelector(".exp-metrics");
     await goto("lesson-st-tests");
+    assert.equal(await page.getAttribute('meta[name="description"]', "content"), lessons.find((l) => l.id === "st-tests").blurb);
     assert.ok(await page.locator('.player a[href="#lab-welch"]').isVisible());
     for (const width of [1366, 390]) {
       await page.setViewportSize({ width, height: 844 });

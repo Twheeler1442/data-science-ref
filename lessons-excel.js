@@ -39,7 +39,7 @@ V.goalseek = () => (box, api) => {
 
 const ACTIVE = where((r) => r[4] === "active");
 FG.addLessons([
-  { id: "xl-basics", track: "excel", title: "Cells, formulas and order of operations", blurb: "How Excel calculates", sec: "excel-formula-rules-and-order-of-operations", steps: [
+  { id: "xl-basics", track: "excel", title: "Cells, formulas and order of operations", blurb: "Work through =2+3*4^2 by hand and predict which calculation Excel will do first.", sec: "excel-formula-rules-and-order-of-operations", steps: [
     { t: "info", h: "Every formula starts with =", viz: ["sheet", { data: grid(false), extraRows: 1, fs: [
       ["Arithmetic", "=D2*12", 80 * 12, ["D2"], "H2", "Annual price for account 1001."],
       ["SUM", "=SUM(D2:D9)", sum(col(3)), ["D2:D9"], "D10", "A range `D2:D9` is every cell from D2 to D9."],
@@ -56,7 +56,7 @@ FG.addLessons([
     { t: "mc", q: "A formula misspells a function name, like `=SUMM(D2:D9)`. Which error appears?", choices: ["#VALUE!", "#NAME?", "#REF!", "#N/A"], a: 1, why: "#NAME? = unknown name. #VALUE! = wrong type. #REF! = reference to a deleted cell. #N/A = lookup found nothing. #DIV/0! = division by zero. #SPILL! = a dynamic array result is blocked." },
   ] },
 
-  { id: "xl-if", track: "excel", title: "IF, AND, OR, IFS and IFERROR", blurb: "Logic in formulas", sec: "excel-functions-cheat-sheet", steps: [
+  { id: "xl-if", track: "excel", title: "IF, AND, OR, IFS and IFERROR", blurb: "Flag Colorado rows that pass a second condition and add the flags to count the matches.", sec: "excel-functions-cheat-sheet", steps: [
     { t: "info", h: "IF returns one of two values", viz: ["sheet", { data: grid(false), extraCols: 1, fs: [
       ["IF", '=IF(E2="active", D2*12, 0)', 960, ["E2", "D2"], "H2", "Account 1001 is active: 80 × 12."],
       ["IF on a churned row", '=IF(E4="active", D4*12, 0)', 0, ["E4", "D4"], "H4"],
@@ -71,7 +71,7 @@ FG.addLessons([
     { t: "mc", q: "`=IFERROR(D2/G2, 0)` for an account with 0 tickets returns 0. What's the risk in a report averaging this column?", choices: ["None", "Zeros pull the average down as if they were real values; blank (\"\") or NA() is often more honest", "It errors", "AVERAGE skips zeros"], a: 1, why: "Decide what 'not applicable' should do downstream. AVERAGE skips text and blanks but counts zeros." },
   ] },
 
-  { id: "xl-sumifs", track: "excel", title: "SUMIFS, COUNTIFS and AVERAGEIFS", blurb: "Conditional totals", sec: "excel-functions-cheat-sheet", steps: [
+  { id: "xl-sumifs", track: "excel", title: "SUMIFS, COUNTIFS and AVERAGEIFS", blurb: "Choose a range to add and a separate range to test. See how the argument order changes for a count.", sec: "excel-functions-cheat-sheet", steps: [
     { t: "info", h: "Aggregate only the rows that match", viz: ["sheet", { data: grid(false), extraRows: 1, extraCols: 1, fs: [
       ["SUMIFS", '=SUMIFS(D2:D9, B2:B9, "CO")', sum(where((r) => r[1] === "CO").map((r) => r[3])), ["D2:D9", "B2:B9"], "H2", "Sum price where state is CO. The **sum range comes first**."],
       ["COUNTIFS (2 criteria)", '=COUNTIFS(B2:B9, "CO", E2:E9, "active")', where((r) => r[1] === "CO" && r[4] === "active").length, ["B2:B9", "E2:E9"], "H2", "Criteria pairs are ANDed together."],
@@ -87,7 +87,7 @@ FG.addLessons([
     { t: "num", q: "`=AVERAGEIFS(D2:D9, B2:B9, \"NC\")`", ans: sum(where((r) => r[1] === "NC").map((r) => r[3])) / 2, tol: 0.01, why: "NC prices are 65 and 55." },
   ] },
 
-  { id: "xl-lookup", track: "excel", title: "XLOOKUP, INDEX/MATCH and VLOOKUP", blurb: "Bring values in from another table", sec: "lookups-explained", steps: [
+  { id: "xl-lookup", track: "excel", title: "XLOOKUP, INDEX/MATCH and VLOOKUP", blurb: "A lookup returns a plausible price for the wrong key. Check when an approximate match makes sense.", sec: "lookups-explained", steps: [
     { t: "info", h: "Find a key, return a value from the same row", viz: ["sheet", { data: grid(true), fs: [
       ["XLOOKUP", "=XLOOKUP(C2, I2:I5, J2:J5)", 1000, ["C2", "I2:I5", "J2:J5"], "H2", "Find C2 ('Gig 1000') in I2:I5, return the matching speed from J2:J5."],
       ["INDEX / MATCH", '=INDEX(J2:J5, MATCH("Fiber 500", I2:I5, 0))', 500, ["I2:I5", "J2:J5"], "H2", "MATCH finds the position (2); INDEX returns item 2 of J2:J5. The 0 means exact match."],
@@ -105,7 +105,7 @@ FG.addLessons([
     { t: "num", q: "Fill `=XLOOKUP(C2, I2:I5, J2:J5)` for every account and SUM the speeds. Total Mbps?", ans: sum(R.map((r) => LK.find((l) => l[0] === r[2])[1])), tol: 0, why: "Gig 1000 ×2, Fiber 300 ×3, Fiber 500 ×2, Gig 2000 ×1." },
   ] },
 
-  { id: "xl-text-dates", track: "excel", title: "Text and date functions", blurb: "Split, join, clean, and do date math", sec: "excel-functions-cheat-sheet", steps: [
+  { id: "xl-text-dates", track: "excel", title: "Text and date functions", blurb: "Clean up a text field and work out which day Excel returns one month after January 31.", sec: "excel-functions-cheat-sheet", steps: [
     { t: "info", h: "Text", viz: ["sheet", { data: grid(false), extraCols: 1, fs: [
       ["TEXTBEFORE", '=TEXTBEFORE(C2, " ")', "Gig", ["C2"], "H2", "Microsoft 365. Older: `=LEFT(C2, FIND(\" \", C2) - 1)`."],
       ["TEXTAFTER + VALUE", '=VALUE(TEXTAFTER(C2, " "))', 1000, ["C2"], "H2", "VALUE turns the text '1000' into a number."],
@@ -125,7 +125,7 @@ FG.addLessons([
     { t: "mc", q: "A CSV date column shows 03/02/2024 for March 2 in one file and February 3 in another. Root cause?", choices: ["Excel bug", "Regional date formats (MM/DD vs DD/MM) applied at import", "Time zones", "Leap years"], a: 1, why: "Import with Power Query and set the locale explicitly, or use ISO dates (yyyy-mm-dd) in exports." },
   ] },
 
-  { id: "xl-pivot", track: "excel", title: "PivotTables", blurb: "Summaries without formulas", sec: "pivottables-explained", steps: [
+  { id: "xl-pivot", track: "excel", title: "PivotTables", blurb: "Choose which fields become row labels, column headings, filters and the numbers inside the table.", sec: "pivottables-explained", steps: [
     { t: "info", h: "Drag fields into four areas", viz: ["tbl", { title: "PivotTable: Rows = state, Columns = status, Values = Count of acct_id", cols: ["state", "active", "disconnected", "Grand Total"], rows: ["CO", "ID", "NC", "VA"].map((s) => { const a = where((r) => r[1] === s && r[4] === "active").length, d = where((r) => r[1] === s && r[4] === "disconnected").length; return [s, a, d, a + d]; }).concat([["Grand Total", ACTIVE.length, 8 - ACTIVE.length, 8]]), note: "**Rows**, **Columns**, **Values** (the aggregate) and **Filters**. A pivot is GROUP BY rows × columns with a conditional aggregate in each cell." }],
       body: ["Turn your data into an **Excel Table** first (Ctrl+T). Then Insert → PivotTable. When rows are added to the Table, the pivot picks them up on refresh."] },
     { t: "order", q: "Order the steps to build a reliable pivot.", items: ["Clean the source: one header row, no blank rows, one value per cell", "Convert it to an Excel Table (Ctrl+T)", "Insert → PivotTable from the Table", "Drag fields into Rows, Columns, Values", "Set Value Field Settings (Sum, Count, Average, % of total)", "Refresh after the source changes"], why: "Pivots don't recalculate automatically like formulas: Data → Refresh All." },
@@ -135,7 +135,7 @@ FG.addLessons([
     { t: "mc", q: "A report formula pulls a number out of the pivot. Most robust way?", choices: ["`=B5`", "`=GETPIVOTDATA(\"acct_id\", $A$3, \"state\", \"CO\", \"status\", \"active\")`", "Copy and paste values", "VLOOKUP on the pivot"], a: 1, why: "GETPIVOTDATA asks for a value by its field labels, so it survives the pivot reshaping. `=B5` points at whatever lands in B5 next refresh." },
   ] },
 
-  { id: "xl-arrays", track: "excel", title: "Dynamic arrays: FILTER, SORT, UNIQUE", blurb: "One formula, many results", sec: "dynamic-arrays-let-and-lambda-explained", steps: [
+  { id: "xl-arrays", track: "excel", title: "Dynamic arrays: FILTER, SORT, UNIQUE", blurb: "A single formula needs room for several answers. Track down what blocks the results from spreading out.", sec: "dynamic-arrays-let-and-lambda-explained", steps: [
     { t: "info", h: "Formulas that spill", viz: ["sheet", { data: grid(false), extraCols: 4, extraRows: 1, fs: [
       ["UNIQUE", "=UNIQUE(B2:B9)", [...new Set(col(1))], ["B2:B9"], "I2", "One formula in I2; results spill down. Dashed cells are the spill range."],
       ["FILTER", '=FILTER(A2:B9, E2:E9="disconnected")', where((r) => r[4] === "disconnected").map((r) => [r[0], r[1]]), ["A2:B9", "E2:E9"], "I2"],
@@ -149,7 +149,7 @@ FG.addLessons([
     { t: "info", h: "Replacing classic patterns", body: ["`UNIQUE` replaces remove-duplicates-then-copy. `FILTER` replaces AutoFilter + copy. `SORTBY(range, by_range, -1)` sorts by a column you don't display. `XLOOKUP` with an array of keys returns an array of results.", "Combined with LET (next lesson) these make readable, self-updating reports with no helper columns."] },
   ] },
 
-  { id: "xl-let", track: "excel", title: "LET and LAMBDA", blurb: "Variables and your own functions", sec: "dynamic-arrays-let-and-lambda-explained", steps: [
+  { id: "xl-let", track: "excel", title: "LET and LAMBDA", blurb: "One churn rule appears in 40 places. Give it a name so a single edit can update the definition everywhere.", sec: "dynamic-arrays-let-and-lambda-explained", steps: [
     { t: "info", h: "LET names intermediate results", viz: ["code", { lang: "xl", variants: [
       ["Without LET", '=IF(SUMIFS(D2:D9,B2:B9,"CO")/COUNTIFS(B2:B9,"CO")>60, "above", "below") & " (" & ROUND(SUMIFS(D2:D9,B2:B9,"CO")/COUNTIFS(B2:B9,"CO"),1) & ")"', "above (66.7)"],
       ["With LET", '=LET(\n  total, SUMIFS(D2:D9, B2:B9, "CO"),\n  n,     COUNTIFS(B2:B9, "CO"),\n  avg,   total / n,\n  IF(avg > 60, "above", "below") & " (" & ROUND(avg, 1) & ")")', "above (66.7)", "Each name is computed once and reused. Readable, and faster on big ranges."]] }],
@@ -164,7 +164,7 @@ FG.addLessons([
     { t: "mc", q: "Best use of LET?", choices: ["To make formulas run on older Excel versions", "To avoid repeating the same sub-expression and to give parts of a long formula readable names", "To create a new sheet", "To lock cells"], a: 1, why: "LET (and LAMBDA) need Excel 2021 or Microsoft 365." },
   ] },
 
-  { id: "xl-whatif", track: "excel", title: "What-if: Goal Seek, Data Tables and scenarios", blurb: "Ask the model questions", sec: "what-if-analysis-and-statistics", steps: [
+  { id: "xl-whatif", track: "excel", title: "What-if: Goal Seek, Data Tables and scenarios", blurb: "Find the price that brings monthly profit close to zero. Then compare several possible prices at once.", sec: "what-if-analysis-and-statistics", steps: [
     { t: "task", h: "Be Goal Seek", viz: ["goalseek"], q: "Move the price until monthly profit is roughly **zero** (within ±$1,500).", why: "Goal Seek automates this: Data → What-If Analysis → Goal Seek, set cell = profit, to value = 0, by changing = price." },
     { t: "num", q: "Fixed cost $50,000/month, price $65, variable cost $25 per subscriber. Break-even subscribers?", ans: 1250, tol: 0, why: "Fixed ÷ (price − variable) = 50,000 ÷ 40." },
     { t: "info", h: "Data Tables test many inputs at once", viz: ["tbl", { title: "Two-variable Data Table: monthly profit by price (columns) and subscribers (rows)", cols: ["subs \\ price", "$45", "$55", "$65", "$75"], rows: [1000, 1250, 1500, 2000].map((s) => [s, ...[45, 55, 65, 75].map((p) => FG.fmt(s * (p - 25) - 50000, 0))]), note: "Data → What-If Analysis → Data Table, with the profit formula in the corner cell. Excel re-solves the model for every combination." }], body: ["Goal Seek answers one question. A Data Table shows the whole sensitivity grid, so stakeholders see which input matters most."] },
@@ -173,7 +173,7 @@ FG.addLessons([
     { t: "info", h: "Solver for optimization", body: ["Solver (an add-in) maximizes or minimizes a target cell by changing several inputs under constraints: crew assignments, marketing budget splits, inventory levels.", "Linear problems use Simplex LP; for non-linear ones GRG Nonlinear finds a local optimum, so try a few starting points."] },
   ] },
 
-  { id: "xl-pq", track: "excel", title: "Power Query", blurb: "Repeatable data cleaning", sec: "power-query-and-the-data-model", steps: [
+  { id: "xl-pq", track: "excel", title: "Power Query", blurb: "Which cleanup steps will you repeat next month? Record them once so the next file follows the same rules.", sec: "power-query-and-the-data-model", steps: [
     { t: "info", h: "Recorded, repeatable transformations", viz: ["stepper", { stages: [
       ["Source", "Connect to a folder of monthly CSV exports, a database, or a web table. Data → Get Data."],
       ["Promote headers & change types", "First row becomes headers; each column gets an explicit type (whole number, date, text)."],
@@ -193,7 +193,7 @@ FG.addLessons([
     { t: "mc", q: "Merge Queries with **Left Anti** join returns…", choices: ["All rows from both", "Rows in the first table with no match in the second", "Only matching rows", "Duplicates"], a: 1, why: "Same as SQL's NOT EXISTS: great for 'accounts in billing but missing from CRM'." },
   ] },
 
-  { id: "xl-model", track: "excel", title: "Building models people trust", blurb: "Structure, checks and auditability", sec: "building-models-people-trust", steps: [
+  { id: "xl-model", track: "excel", title: "Building models people trust", blurb: "Separate the cells people can change from the results they need to trust, then add a check for errors.", sec: "building-models-people-trust", steps: [
     { t: "info", h: "Separate inputs, calculations and outputs", body: ["**Inputs**: every assumption in one place, styled consistently (e.g. blue font, light fill), with units and source.", "**Calculations**: no typed numbers inside formulas; one consistent formula per row, filled across.", "**Outputs**: summaries and charts that only reference calculations.", "**Checks**: cells that must be zero or TRUE (balances tie, totals reconcile) and roll up to one visible flag."] },
     { t: "triage", q: "Classify each cell.", opts: [["input", "Input"], ["calc", "Calculation"], ["output", "Output"], ["check", "Check"]], cols: [
       { name: "B4 = 0.025", desc: "Monthly churn assumption", ans: "input", why: "An assumption someone may change." },
@@ -206,7 +206,7 @@ FG.addLessons([
     { t: "fill", code: '=IF(ABS(SUM(D5:D12) - [[*D13|D5|0]]) < [[*0.01|1|0]], "OK", "CHECK")', why: "Compare with a small tolerance, not exact equality: floating-point sums can differ in the 15th digit." },
   ] },
 
-  { id: "xl-dax", track: "excel", title: "Data Model and DAX measures", blurb: "Power Pivot and Power BI thinking", sec: "power-query-and-the-data-model", steps: [
+  { id: "xl-dax", track: "excel", title: "Data Model and DAX measures", blurb: "A state filter changes the churn rate. See why the calculation needs to run again for each selection.", sec: "power-query-and-the-data-model", steps: [
     { t: "info", h: "Tables plus relationships, no VLOOKUP", body: ["The **Data Model** (Power Pivot, and Power BI) holds several tables with **relationships**: Tickets[acct_id] → Accounts[acct_id], Accounts[plan] → Plans[plan], every date → a Calendar table.", "That's a star schema. Pivots built on it can slice tickets by plan speed without ever writing a lookup."] },
     { t: "info", h: "Measures compute in filter context", viz: ["code", { lang: "m", variants: [
       ["Basic measures", "Accounts Count := COUNTROWS ( Accounts )\nTotal MRR      := SUM ( Accounts[price] )\nActive Accts   := CALCULATE ( [Accounts Count], Accounts[status] = \"active\" )\nChurn Rate     := DIVIDE ( [Accounts Count] - [Active Accts], [Accounts Count] )", "In a pivot with state on rows:\nstate | Accounts Count | Active Accts | Churn Rate\nCO    | 3              | 2            | 33.3%\nID    | 2              | 2            | 0.0%\nNC    | 2              | 1            | 50.0%\nVA    | 1              | 1            | 0.0%"],

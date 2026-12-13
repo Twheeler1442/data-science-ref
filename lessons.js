@@ -322,7 +322,7 @@ FG.V = V;
 
 // ---------------- lessons ----------------
 const L = [
-  { id: "joins", track: "sql", title: "Joins and grain", sec: "sql-joins-and-grain-explained", min: 6, steps: [
+  { id: "joins", track: "sql", title: "Joins and grain", blurb: "Follow one account into the tickets table and count how many times its monthly charge appears.", sec: "sql-joins-and-grain-explained", min: 6, steps: [
     { t: "info", h: "Every table has a grain", viz: V.join({ type: "INNER" }), body: ["Grain is what one row means. Table A has **one row per account**. Table B has **one row per ticket**, so account 1 appears twice.", "A join matches rows whose keys are equal. The gold lines are the matches an INNER JOIN keeps."] },
     { t: "mc", q: "After `A LEFT JOIN B ON a.acct = b.acct`, how many rows does account 1 have?", choices: ["1", "2", "3", "0"], a: 1, why: "Account 1 matches two tickets, so it appears once per match. The result is now at ticket grain." },
     { t: "num", q: "MRR is 80, 65 and 120. What does `SUM(a.mrr)` return after that LEFT JOIN?", ans: 345, tol: 0.5, why: "80 + 80 + 65 + 120 = 345. The true total is 265. Account 1's MRR was counted twice: that's **fan-out**." },
@@ -330,7 +330,7 @@ const L = [
     { t: "mc", q: "You need ticket counts per account without inflating MRR. Best fix?", choices: ["`SELECT DISTINCT` at the end", "Aggregate tickets to one row per account first, then join", "Switch to INNER JOIN", "`SUM(DISTINCT mrr)`"], a: 1, why: "Bring the many side to the one side's grain before joining. DISTINCT hides the symptom, and `SUM(DISTINCT)` breaks as soon as two accounts share an MRR value." },
     { t: "info", h: "The rule", body: ["Before every join, ask what the grain is on each side and what it will be after. After the join, compare `COUNT(*)` with `COUNT(DISTINCT key)`.", "Write the grain as a comment on every CTE: `-- grain: account x month`."] },
   ] },
-  { id: "nulls", track: "sql", title: "NULL means unknown", sec: "sql-operator-precedence-and-null-logic", min: 5, steps: [
+  { id: "nulls", track: "sql", title: "NULL means unknown", blurb: "Two missing values look alike. Check what SQL returns when you compare them and how to find both.", sec: "sql-operator-precedence-and-null-logic", min: 5, steps: [
     { t: "info", h: "Three-valued logic", viz: V.truth(), body: ["SQL has TRUE, FALSE and NULL (unknown). Is unknown equal to 5? Unknown. That uncertainty spreads through every comparison."] },
     { t: "mc", q: "What does `NULL = NULL` return?", choices: ["TRUE", "FALSE", "NULL", "An error"], a: 2, why: "Two unknowns might or might not be equal, so the answer is unknown. Use `IS NULL`." },
     { t: "mc", q: "Which rows does a WHERE clause keep?", choices: ["Rows where the condition is not FALSE", "Rows where the condition is TRUE", "Rows where the condition is TRUE or NULL", "All rows, then filters NULLs"], a: 1, why: "Only TRUE survives. FALSE and NULL are both dropped." },
@@ -338,79 +338,79 @@ const L = [
     { t: "num", q: "`AVG(col)` over 10, NULL, 20, NULL, 30?", ans: 20, tol: 0.01, why: "AVG skips NULLs: (10 + 20 + 30) / 3. If NULL should count as zero, use `AVG(COALESCE(col, 0))` = 12." },
     { t: "num", q: "Same column. `COUNT(*) − COUNT(col)`?", ans: 2, tol: 0, why: "COUNT(*) counts rows (5); COUNT(col) counts non-null values (3). The gap is the null count." },
   ] },
-  { id: "windows", track: "sql", title: "Window functions", sec: "window-functions-deep-dive", min: 6, steps: [
+  { id: "windows", track: "sql", title: "Window functions", blurb: "Give each month a three-month average while keeping the original monthly figures visible.", sec: "window-functions-deep-dive", min: 6, steps: [
     { t: "info", h: "Look at neighbours without collapsing rows", viz: V.frame(), body: ["A window function computes over a **frame** of rows around the current one, then keeps every row. Move the current row and change the frame."] },
     { t: "task", viz: V.frame({ goal: true, frame: "run", agg: "SUM" }), q: "Set the window to a **3-month moving average**.", why: "ROWS BETWEEN 2 PRECEDING AND CURRENT ROW with AVG." },
     { t: "mc", q: "Scores 100, 90, 90, 80. Which function returns 1, 2, 2, 3?", choices: ["ROW_NUMBER()", "RANK()", "DENSE_RANK()", "NTILE(3)"], a: 2, why: "DENSE_RANK gives ties the same rank and doesn't skip. RANK gives 1, 2, 2, 4." },
     { t: "num", q: "Values 5, 3, 7, 2 in date order. Running SUM at the third row?", ans: 15, tol: 0, why: "5 + 3 + 7. With ties in the ORDER BY column, the default RANGE frame would include all tied rows at once." },
     { t: "mc", q: "`LAST_VALUE(x) OVER (ORDER BY d)` keeps returning the current row's value. Why?", choices: ["A bug", "The default frame ends at the current row", "It needs PARTITION BY", "LAST_VALUE ignores ORDER BY"], a: 1, why: "Add `ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING`." },
   ] },
-  { id: "groupby", track: "python", title: "GroupBy: split, apply, combine", sec: "groupby-and-merge-explained", min: 5, steps: [
+  { id: "groupby", track: "python", title: "GroupBy: split, apply, combine", blurb: "Give every row its region’s total and see how that differs from keeping one result per region.", sec: "groupby-and-merge-explained", min: 5, steps: [
     { t: "info", h: "Three moves", viz: V.groupby(), body: ["`groupby` splits rows into groups, applies a function to each, and combines the results. Step through it, then compare `.agg` with `.transform` at the end."] },
     { t: "mc", q: "You want each row to carry its region's total. Which method?", choices: [".agg", ".transform", ".filter", ".apply"], a: 1, why: "`.transform` returns one value per original row, like `SUM() OVER (PARTITION BY region)`." },
     { t: "num", q: "Regions: A has MRR 10 and 20, B has 30. After `df['t'] = df.groupby('region').mrr.transform('sum')`, what is `t` on A's second row?", ans: 30, tol: 0, why: "Every A row gets A's total, 30." },
     { t: "order", q: "Put this pandas pipeline in a sensible order.", items: ["`.query(\"status == 'active'\")`", "`.assign(arpu=...)`", "`.groupby('region')`", "`.agg(accts=('acct_id','nunique'))`", "`.sort_values('accts')`"], why: "Filter early, derive columns, group, aggregate, then sort the small result." },
     { t: "mc", q: "`df.groupby('region').mrr.mean()` returns", choices: ["A DataFrame with a region column", "A Series indexed by region", "A scalar", "A GroupBy object"], a: 1, why: "Use `as_index=False` or `.reset_index()` for a flat DataFrame." },
   ] },
-  { id: "refs", track: "excel", title: "Relative and absolute references", sec: "references-explained-with-a-worked-grid", min: 4, steps: [
+  { id: "refs", track: "excel", title: "Relative and absolute references", blurb: "Copy a formula across a grid. Place the dollar signs so only the row or column you choose stays fixed.", sec: "references-explained-with-a-worked-grid", min: 4, steps: [
     { t: "info", h: "One formula, a whole grid", viz: V.refs(), body: ["When you copy a formula, Excel shifts every reference by the same offset, unless a `$` pins that part."] },
     { t: "mc", q: "Which reference keeps the **row** fixed but lets the column move?", choices: ["$A$1", "A$1", "$A1", "A1"], a: 1, why: "The `$` sits in front of what it locks: `A$1` locks row 1." },
     { t: "mc", q: "`=$A3*(1-B$2*$G$1)` in B3 is filled to D5. What does `B$2` become?", choices: ["B$2", "D$4", "D$2", "B$4"], a: 2, why: "Column moves two to the right (B to D); row 2 is locked." },
     { t: "num", q: "B2:B6 hold 4, 6, 5, 3, 2. `=SUM($B$2:B2)` in C2 is filled down to C6. What is C6?", ans: 20, tol: 0, why: "C6 becomes `=SUM($B$2:B6)`, a running total: 4 + 6 + 5 + 3 + 2." },
   ] },
-  { id: "bayes", track: "stats", title: "Base rates and Bayes", sec: "evaluation-metrics", min: 5, steps: [
+  { id: "bayes", track: "stats", title: "Base rates and Bayes", blurb: "Of 1,000 customers, only 20 have the condition you’re looking for. How many alerts would be false alarms?", sec: "evaluation-metrics", min: 5, steps: [
     { t: "info", h: "1,000 customers", viz: V.baseRate(), body: ["A churn alert catches 90% of churners and wrongly flags 5% of loyal customers. Only 2% actually churn this month. Each dot is one customer."] },
     { t: "num", q: "With 2% prevalence, 90% sensitivity and 95% specificity, what share of flagged customers will actually churn? (percent)", ans: 26.9, tol: 1, suffix: "%", why: "18 true positives (90% of 20) and 49 false alarms (5% of 980): 18 / 67 = 26.9%. Most alerts are wrong because loyal customers vastly outnumber churners." },
     { t: "mc", q: "Which change raises that precision the most?", choices: ["Sensitivity from 90% to 99%", "Specificity from 95% to 99.5%", "Test twice as many customers", "Nothing changes it"], a: 1, why: "False alarms come from the huge negative group, so cutting the false positive rate matters most. Try it with the sliders." },
     { t: "info", h: "Where you'll see this", body: ["Fraud, churn alerts, outage detection and medical tests all live at low base rates. That's why PR AUC and precision at k matter more than accuracy or ROC AUC there."] },
   ] },
-  { id: "abtest", track: "stats", title: "A/B tests, p-values and power", sec: "text-recommenders-causal-and-rl", min: 6, steps: [
+  { id: "abtest", track: "stats", title: "A/B tests, p-values and power", blurb: "Compare two groups and read a p-value of 0.03. What would a larger experiment help you detect?", sec: "text-recommenders-causal-and-rl", min: 6, steps: [
     { t: "info", h: "Signal against noise", viz: V.power(), body: ["Navy is the spread of differences you'd see if the retention offer did nothing. Gold is the spread if it truly cuts churn. Red zones are differences big enough to call significant."] },
     { t: "mc", q: "A test returns p = 0.03. What does that mean?", choices: ["There is a 3% chance the offer works", "If the offer did nothing, a difference this large would show up about 3% of the time", "The effect is 3 points", "97% of customers responded"], a: 1, why: "A p-value is about the data assuming no effect, not the probability that the hypothesis is true." },
     { t: "num", q: "Control: 300 of 5,000 churn. Offer: 250 of 5,000 churn. What is |z| for the two-proportion test? (2 decimals)", ans: 2.19, tol: 0.03, hint: "pooled p = 0.055; SE = √(p(1−p)(1/n₁ + 1/n₂))", why: "Pooled p = 0.055, SE = 0.00456, difference = 0.01, z = 2.19, p ≈ 0.028." },
     { t: "mc", q: "To detect an effect **half** as big with the same power, you need about", choices: ["2× the sample", "4× the sample", "√2× the sample", "The same sample"], a: 1, why: "Standard error shrinks with √n, so halving the detectable effect takes 4× the data." },
     { t: "mc", q: "Checking the dashboard daily and stopping the first day p < 0.05 does what?", choices: ["Nothing", "Inflates the false positive rate well above 5%", "Lowers power", "Makes the test more conservative"], a: 1, why: "Every peek is another chance to cross the line by luck. Fix the sample size in advance or use sequential methods." },
   ] },
-  { id: "least-squares", track: "ml", title: "Least squares", sec: "regression-models", min: 5, steps: [
+  { id: "least-squares", track: "ml", title: "Least squares", blurb: "Drag a line through the points and watch how squaring each miss makes the largest gaps matter more.", sec: "regression-models", min: 5, steps: [
     { t: "info", h: "The line with the least red", viz: V.lineFit(), body: ["Each red square's side is one residual (actual minus predicted). Linear regression picks the line that makes the **total red area** as small as possible."] },
     { t: "task", viz: V.lineFit({ goal: true }), q: "Drag the handles until the squared error is within 5% of the minimum.", why: "You did by hand what OLS does with one formula." },
     { t: "mc", q: "Why square the residuals instead of adding them up?", choices: ["Positive and negative errors would cancel out", "It's faster", "It ignores outliers", "Squares are always smaller"], a: 0, why: "Squaring removes signs, punishes big misses more, and gives a smooth function with an exact solution." },
     { t: "num", q: "A model says ŷ = 20 + 1.5 × tenure_months. Predict for 10 months.", ans: 35, tol: 0, why: "20 + 1.5 × 10 = 35. The slope 1.5 means each extra month is associated with 1.5 more units of y." },
     { t: "mc", q: "One point sits far above the rest. What happens to the OLS line?", choices: ["Nothing", "It gets pulled toward the outlier", "It ignores it", "It becomes flat"], a: 1, why: "Squared error gives big residuals huge weight. Robust options: Huber loss, MAE, or fix the data." },
   ] },
-  { id: "bias-variance", track: "ml", title: "Bias and variance", sec: "core-concepts-generalization", min: 5, steps: [
+  { id: "bias-variance", track: "ml", title: "Bias and variance", blurb: "Bend the curve to follow the training points. Find where a closer fit starts making new predictions worse.", sec: "core-concepts-generalization", min: 5, steps: [
     { t: "info", h: "Two ways to miss", viz: V.bullseye(), body: ["Each dart is the model trained on a different sample. **Bias** is how far the average throw lands from the centre. **Variance** is how scattered the throws are."] },
     { t: "task", viz: V.poly({ goal: true }), q: "Find the degree with the **lowest test error**.", why: "That's the balance point between bias and variance." },
     { t: "mc", q: "Train accuracy 0.99, validation 0.70. Diagnosis?", choices: ["High bias", "High variance (overfitting)", "Perfect fit", "Data leakage only"], a: 1, why: "A big gap between train and validation means the model memorised training noise." },
     { t: "mc", q: "Which most directly reduces variance?", choices: ["A more complex model", "More training data or stronger regularization", "Fewer training rows", "Removing the validation set"], a: 1, why: "More data and regularization both make the fit less sensitive to any one sample." },
   ] },
-  { id: "gradient-descent", track: "ml", title: "Gradient descent", sec: "core-concepts-generalization", min: 5, steps: [
+  { id: "gradient-descent", track: "ml", title: "Gradient descent", blurb: "Pick a step size that gets you to the bottom of the curve in ten moves without jumping past it.", sec: "core-concepts-generalization", min: 5, steps: [
     { t: "info", h: "Roll downhill", viz: V.ball(), body: ["Training means lowering the loss. Gradient descent measures the slope and steps against it: **w ← w − learning rate × gradient**. Try a few learning rates."] },
     { t: "task", viz: V.ball({ goal: true }), q: "Reach the minimum (within 0.05) in **10 steps or fewer**.", why: "Learning rate controls step size." },
     { t: "num", q: "Loss = (w − 2)². At w = 5 the gradient is 2(w − 2). With learning rate 0.1, what is the next w?", ans: 4.4, tol: 0.001, why: "Gradient = 6. New w = 5 − 0.1 × 6 = 4.4." },
     { t: "mc", q: "Loss jumps around and grows. Most likely fix?", choices: ["Raise the learning rate", "Lower the learning rate", "Add features", "Train longer"], a: 1, why: "Steps are overshooting the minimum." },
   ] },
-  { id: "logistic", track: "ml", title: "Logistic regression and odds", sec: "classification-models", min: 6, steps: [
+  { id: "logistic", track: "ml", title: "Logistic regression and odds", blurb: "Adjust the starting score and slope to turn a straight line into a curve of predicted probabilities.", sec: "classification-models", min: 6, steps: [
     { t: "info", h: "A line, squashed into a probability", viz: V.sigmoid(), body: ["Logistic regression computes a linear score b₀ + b₁x, then the sigmoid turns it into a probability between 0 and 1. Gold dots churned; navy dots stayed."] },
     { t: "task", viz: V.sigmoid({ goal: true }), q: "Adjust the intercept and slope until the log loss is close to the best possible.", why: "Fitting means maximizing likelihood, which is minimizing log loss." },
     { t: "num", q: "A customer has P(churn) = 0.2. What are the odds?", ans: 0.25, tol: 0.001, why: "Odds = p / (1 − p) = 0.2 / 0.8 = 0.25, or 1 to 4." },
     { t: "num", q: "A coefficient of 0.69 means the odds multiply by e^0.69 per unit. What is that (2 decimals)?", ans: 1.99, tol: 0.02, why: "e^0.69 ≈ 2. Each extra unit roughly doubles the odds." },
     { t: "mc", q: "Odds double from p = 0.10. The new probability is about", choices: ["0.20", "0.18", "0.15", "0.05"], a: 1, why: "Odds 0.111 → 0.222, and p = 0.222 / 1.222 ≈ 0.18. Doubling odds is not doubling probability." },
   ] },
-  { id: "trees", track: "ml", title: "Decision trees and Gini", sec: "tree-based-models", min: 6, steps: [
+  { id: "trees", track: "ml", title: "Decision trees and Gini", blurb: "Eight customers leave and two stay. Measure the mix, then look for a split that separates the groups.", sec: "tree-based-models", min: 6, steps: [
     { t: "info", h: "Find the purest cut", viz: V.gini(), body: ["A tree asks one yes/no question at a time. It tries every threshold and keeps the one whose two sides are purest, measured by **Gini impurity** = 1 − Σp²."] },
     { t: "num", q: "A node has 8 churners and 2 stayers. Gini impurity? (2 decimals)", ans: 0.32, tol: 0.005, why: "1 − (0.8² + 0.2²) = 1 − 0.68 = 0.32. A pure node is 0; a 50/50 node is 0.5." },
     { t: "task", viz: V.gini({ goal: true }), q: "Move the split to the threshold with the **lowest weighted Gini**.", why: "Trees pick the split with the biggest impurity drop." },
     { t: "mc", q: "Why does an unlimited-depth tree overfit?", choices: ["It can't model interactions", "It keeps splitting until each leaf is pure, memorising noise", "It ignores categorical data", "It needs scaled features"], a: 1, why: "Limit depth or leaf size, or average many trees (random forest)." },
   ] },
-  { id: "thresholds", track: "ml", title: "Precision, recall and thresholds", sec: "evaluation-metrics", min: 6, steps: [
+  { id: "thresholds", track: "ml", title: "Precision, recall and thresholds", blurb: "Move the cutoff on 100 customer scores. Count the likely cancellations you catch and the false alarms you add.", sec: "evaluation-metrics", min: 6, steps: [
     { t: "info", h: "100 customers, sorted by churn score", viz: V.units(), body: ["The model gives everyone a score. The threshold decides who gets a retention call. Move it and watch the four outcomes trade places."] },
     { t: "num", q: "TP = 12, FP = 8. Precision? (percent)", ans: 60, tol: 0.5, suffix: "%", why: "12 / (12 + 8) = 60%: of those called, 60% would have churned." },
     { t: "num", q: "TP = 12, FN = 18. Recall? (percent)", ans: 40, tol: 0.5, suffix: "%", why: "12 / (12 + 18) = 40%: we reached 40% of all churners." },
     { t: "task", viz: V.units({ goal: true }), q: "Set the threshold so recall is **at least 80%**.", why: "Lower thresholds catch more churners." },
     { t: "mc", q: "As you lower the threshold, precision usually", choices: ["Rises", "Falls", "Stays the same", "Becomes undefined"], a: 1, why: "You flag more people, and the extra ones are less likely to be real churners." },
   ] },
-  { id: "validation", track: "ml", title: "Cross-validation and leakage", sec: "core-concepts-generalization", min: 6, steps: [
+  { id: "validation", track: "ml", title: "Cross-validation and leakage", blurb: "Take turns holding rows out for evaluation. What changes when every prediction has to be about the future?", sec: "core-concepts-generalization", min: 6, steps: [
     { t: "info", h: "Test on data the model hasn't seen", viz: V.folds(), body: ["K-fold trains k times, each time holding out a different fold. Time-series splits only ever train on the past."] },
     { t: "mc", q: "You're forecasting next month's connects. Which scheme?", choices: ["Shuffled k-fold", "Time-series split", "Leave-one-out", "No validation"], a: 1, why: "Shuffling lets the model train on the future, which inflates scores." },
     { t: "triage", q: "Predicting churn in the next 60 days from a snapshot. Classify each column.", cols: [
@@ -422,13 +422,13 @@ const L = [
     ] },
     { t: "mc", q: "You fit StandardScaler on the full dataset, then split. What's wrong?", choices: ["Nothing", "Test-set statistics leaked into training (preprocessing leakage)", "The scaler is too slow", "Trees need scaling"], a: 1, why: "Put every transform inside a Pipeline so each fold refits it." },
   ] },
-  { id: "neurons", track: "ml", title: "Neurons and networks", sec: "neural-networks-and-deep-learning", min: 5, steps: [
+  { id: "neurons", track: "ml", title: "Neurons and networks", blurb: "Change two weights and a bias to separate colored points. See why a harder pattern needs another layer.", sec: "neural-networks-and-deep-learning", min: 5, steps: [
     { t: "info", h: "A neuron is a weighted vote", viz: V.neuron(), body: ["One neuron multiplies each input by a weight, adds a bias, and fires if the total is above zero. Its boundary is a straight line."] },
     { t: "task", viz: V.neuron({ goal: true }), q: "Set the weights and bias so **every point** is on the correct side.", why: "You just trained a perceptron by hand." },
     { t: "num", q: "Inputs x₁ = 2, x₂ = 1, weights 0.5 and −1, bias 0.2. What does ReLU output?", ans: 0.2, tol: 0.001, why: "z = 0.5·2 − 1·1 + 0.2 = 0.2. ReLU(0.2) = 0.2." },
     { t: "mc", q: "Why can't one neuron learn XOR?", choices: ["Too few weights", "XOR's classes can't be separated by one straight line", "It needs a sigmoid", "It needs more data"], a: 1, why: "A hidden layer combines several lines into a bent boundary." },
   ] },
-  { id: "kmeans", track: "ml", title: "K-means clustering", sec: "unsupervised-learning", min: 4, steps: [
+  { id: "kmeans", track: "ml", title: "K-means clustering", blurb: "Assign each point to its closest center, move the centers and check whether any point changes groups.", sec: "unsupervised-learning", min: 4, steps: [
     { t: "info", h: "Assign, update, repeat", viz: V.kmeans(), body: ["Press the button repeatedly. Points join the nearest ✕, then each ✕ moves to the middle of its points. The inertia number is what k-means minimizes."] },
     { t: "order", q: "Put the k-means steps in order.", items: ["Pick k starting centroids", "Assign every point to its nearest centroid", "Move each centroid to the mean of its points", "Repeat until assignments stop changing"], why: "Two alternating steps until nothing moves." },
     { t: "mc", q: "Why scale features before k-means?", choices: ["It's faster", "Otherwise the feature with the biggest units dominates the distance", "K-means needs normal data", "To remove outliers"], a: 1, why: "Usage in GB and tenure in months live on very different scales." },
@@ -470,7 +470,7 @@ FG.renderLessons = (el) => {
   const draw = () => {
     const ls = L.filter((l) => l.track === tr); const done = L.filter((l) => FG.lessonDone(l.id)).length; const tdone = ls.filter((l) => FG.lessonDone(l.id)).length;
     el.innerHTML = '<div class="wrap"><div class="labhead"><div><h1>Lessons</h1><p>' + esc(trackIntroductions[tr]) + " You’ve finished " + done + " of " + L.length + ' lessons across all five tracks.</p></div></div><div class="ltabs">' + segH("ltr", TRACKS.map(([t, nm]) => [t, nm + ' <span class="muted">' + L.filter((l) => l.track === t).length + "</span>"]), tr) + '</div><div class="lprog mt-' + tr + '"><div><b>' + trackName(tr) + "</b> · " + tdone + " of " + ls.length + ' done</div><div class="bar"><i style="width:' + (ls.length ? (100 * tdone) / ls.length : 0) + '%"></i></div></div>' +
-      LEVELS.map(([lv, ln]) => { const g = ls.filter((l) => l.lvl === lv); if (!g.length) return ""; return '<h2 class="lvlh">' + ln + ' <span class="muted small">' + g.filter((l) => FG.lessonDone(l.id)).length + "/" + g.length + '</span></h2><div class="llist">' + g.map((l) => { const r = lrec(l.id); const n = ls.indexOf(l) + 1; const kinds = [...new Set(l.steps.map((s) => s.t))]; return '<a class="lrow mt-' + l.track + (r?.done ? " done" : r ? " started" : "") + '" href="#lesson-' + l.id + '"><span class="lnum">' + n + '</span><span class="lmain"><b>' + esc(l.title) + '</b><span class="small muted">' + (l.blurb ? esc(l.blurb) + " · " : "") + l.steps.length + " steps · " + l.min + " min" + (kinds.includes("sql") ? " · live SQL" : "") + (kinds.includes("fill") ? " · code" : "") + '</span></span><span class="lstat small">' + (r?.done ? Math.round((r.score || 0) * 100) + "%" : r ? "step " + (r.step + 1) : "") + "</span></a>"; }).join("") + "</div>"; }).join("") + "</div>";
+      LEVELS.map(([lv, ln]) => { const g = ls.filter((l) => l.lvl === lv); if (!g.length) return ""; return '<h2 class="lvlh">' + ln + ' <span class="muted small">' + g.filter((l) => FG.lessonDone(l.id)).length + "/" + g.length + '</span></h2><div class="llist">' + g.map((l) => { const r = lrec(l.id); const n = ls.indexOf(l) + 1; const kinds = [...new Set(l.steps.map((s) => s.t))]; return '<a class="lrow mt-' + l.track + (r?.done ? " done" : r ? " started" : "") + '" href="#lesson-' + l.id + '"><span class="lnum">' + n + '</span><span class="lmain"><b>' + esc(l.title) + '</b><span class="lesson-summary">' + esc(l.blurb) + '</span><span class="small muted">' + l.steps.length + " steps · " + l.min + " min" + (kinds.includes("sql") ? " · live SQL" : "") + (kinds.includes("fill") ? " · code" : "") + '</span></span><span class="lstat small">' + (r?.done ? Math.round((r.score || 0) * 100) + "%" : r ? "step " + (r.step + 1) : "") + "</span></a>"; }).join("") + "</div>"; }).join("") + "</div>";
     bindSeg(el, "ltr", (v) => { tr = v; st.ltrack = v; FG.save(); draw(); });
   };
   draw();

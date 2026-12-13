@@ -164,7 +164,7 @@ function buildIndex() {
   IDX.push({id:"build", part:"lab", title:"From dataset to model",lt:"from dataset to model",text:"Paste spreadsheet rows, build a formula and test whether the new column helps a model predict.",low:"dataset csv select features variables input layer layers neural network feature engineering scaling one hot leakage target calculate"});
   FG.labs.forEach((l) => IDX.push({ id: "lab-" + l.id, part: "lab", title: "Lab: " + l.title, lt: ("lab " + l.title).toLowerCase(), text: l.blurb, low: [l.blurb, l.intro, l.keywords].join(" ").toLowerCase() }));
   const stepText = (steps) => steps.map((s) => [s.h, ...(Array.isArray(s.body) ? s.body : [s.body || ""]), s.q, ...(s.choices || []), s.why].filter(Boolean).map(plain).join(" ")).join(" \u2022 ");
-  (FG.lessons || []).forEach((l) => { const t = stepText(l.steps); IDX.push({ id: "lesson-" + l.id, part: "lesson", title: "Lesson: " + l.title, lt: ("lesson " + l.title).toLowerCase(), text: t, low: t.toLowerCase() }); });
+  (FG.lessons || []).forEach((l) => { const t = l.blurb + " " + stepText(l.steps); IDX.push({ id: "lesson-" + l.id, part: "lesson", title: "Lesson: " + l.title, lt: ("lesson " + l.title).toLowerCase(), text: t, low: t.toLowerCase() }); });
   (FG.cases || []).forEach((c) => { const t = c.blurb + " " + c.tag + " " + c.tables.join(" ") + " " + stepText(c.steps); IDX.push({ id: "case-" + c.id, part: "case", title: "Case: " + c.title, lt: ("case " + c.title + " " + c.tag).toLowerCase(), text: t, low: t.toLowerCase() }); });
   (FG.ivBank || []).forEach((q) => { const t = plain(q.q) + " " + q.a.map(plain).join(" "); IDX.push({ id: "iv-q-" + q.id, part: "iv", title: "Interview: " + plain(q.q).slice(0, 80), lt: plain(q.q).toLowerCase(), text: t, low: t.toLowerCase() }); });
 }
@@ -430,9 +430,10 @@ function route() {
   const heading = !home && $("h1", view)?.textContent.trim();
   document.title = heading ? heading + " · Data Field Guide" : siteTitle;
   const lab = h.startsWith("lab-") && FG.labs.find(l => l.id === h.slice(4));
+  const lesson = h.startsWith("lesson-") && FG.lessons.find(l => l.id === h.slice(7));
   const example = h.startsWith("case-") && FG.cases.find(c => c.id === h.slice(5));
   const pageLead = $(".partintro .lead, .labhead p, .learn-start > p, .exp-banner p, .ds-lead", view);
-  description.content = lab?.blurb || example?.blurb || SEC[h]?.summary || pageLead?.textContent.trim() || siteDescription;
+  description.content = lab?.blurb || lesson?.blurb || example?.blurb || SEC[h]?.summary || pageLead?.textContent.trim() || siteDescription;
   view.focus({ preventScroll: true });
 }
 FG.route = route;
