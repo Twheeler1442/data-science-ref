@@ -8,6 +8,7 @@
   function lesson(b){
     const {src:{d,names},target}=b,name=esc(names[target]);
     if(!d)return `Write a question in this form. <b>For each ${esc(b.unit)||"unit"}, using only information available ${esc(b.when)||"at the cutoff"}, predict ${name}.</b> Verify that the proposed target is the answer you learn later.`;
+    if(d.lessons)return `${esc(L.prompts[d.key][names[target]===d.label?0:1])} Make the prediction ${esc(d.when)}. Use one row per ${esc(d.unit)}. You can already measure ${esc(d.features[0])} at that time.`;
     const event=target===names.indexOf(d.label);
     return {
       fiber:`At the start of the quarter, can we predict ${event?"which accounts will leave within 90 days":"each account’s next-quarter revenue"}? A support ticket from last week is available. A cancellation recorded next month would give away the answer.`,
@@ -28,14 +29,14 @@
     const inputs=d?`<div><small>One row</small><b>${esc(d.unit)}</b></div><div><small>Prediction moment</small><b>${esc(b.when)}</b></div>`:textField("One row represents…","unit",b.unit,"one account")+textField("Predict when?","when",b.when,"before renewal");
     const details=p?`<div class="ds-meters">${count("Fit inputs and weights",p.train.length+" train")}${count("Compare choices",p.valid.length+" validation")}${count("Final evaluation",p.test.length+" test")}</div>
       <p class="ds-sub">About 64% / 16% / 20% of ${b.mode==="shuffle"?"labeled rows":b.mode==="time"?"distinct dates":"distinct groups"}. ${data.length-p.all.length} rows without an answer excluded. ${p.train.length<30?"Small sample. Use the results to learn the calculation only.":""}</p>`:`<p class="msg bad">${esc(b.error)}</p>`;
-    return `<p class="ds-lead">Start with a question and a table. Choose what each row represents, what you want to predict and the moment you have to decide.</p>
+    return `<p class="ds-lead">Choose a practice table, open a CSV file, or paste cells from a spreadsheet. Each row is one example. Put the name of each variable at the top of its column.</p>
       <div class="ds-source ds-row">${source}<label class="btn sm pri ds-file">Open CSV<input type="file" id="ds-file" accept=".csv,text/csv"></label>
       <span>${data.length} records · ${names.length} columns · stays in this tab</span></div>
-      <details class="ds-paste"><summary>Paste CSV or check the file format</summary><p>Use a header and at least four labeled, comma-separated records. Blanks, N/A, NaN and NULL count as missing. Use plain numbers and dates like 2026-01-31. Up to 1 MB, 3,000 records and 60 columns. Use a de-identified sample. Imported rows clear on reload.</p><textarea id="ds-paste" rows="5" aria-label="Paste CSV" placeholder="hours,practice,passed&#10;2,3,no&#10;6,5,yes&#10;1,2,no&#10;5,6,yes"></textarea>${button("paste","Use pasted rows")}</details>
+      <details class="ds-paste"><summary>Type or paste rows from Excel, Sheets or CSV</summary><p>Copy the column names and at least four rows with answers. Paste here or try the example. Each line is one row. Separate columns with tabs or commas.</p><p>In the example, <b>60,100,3,1</b> means a $60 bill, 100 Mbps, 3 support tickets and a cancellation (1). The last column, <b>churn</b>, is the answer. Change any number and select <b>Use pasted rows</b>.</p><p> Blanks, N/A, NaN and NULL count as missing. Use plain numbers and dates like 2026-01-31. Up to 1 MB, 3,000 records and 60 columns. Use a de-identified sample. Imported rows clear on reload.</p><textarea id="ds-paste" rows="5" aria-label="Paste CSV" placeholder="hours,practice,passed&#10;2,3,no&#10;6,5,yes&#10;1,2,no&#10;5,6,yes"></textarea><div class="ds-row">${button("sampleRows","Fill with example rows")}${button("paste","Use pasted rows","pri")}</div></details>
       <div class="ds-grid">
       ${box("Define one example",`<div class="ds-form">${inputs}${task}
       ${kind==="classification"&&labels.length===2?pick("Which label means yes (1)?","yes",labels.map(x=>[x,x]),b.yes):""}</div>
-      <p>${d?esc(d.fields[names[target]])+".":"Choose the column you would hide from the model when asking it to predict."} Changing the target restarts input selection.</p>`)}
+      <p>${d?esc(d.fields[names[target]])+".":"Choose the column you would hide from the model when asking it to predict."} Changing the target restarts input selection.</p>${button("step:1","Choose input variables →","pri")}`)}
       ${box("Separate the answer from the clues",`<p>${lesson(b)}</p>
       <div class="ds-pair"><b>X</b><div><strong>Inputs or features</strong><p>Numbers the model reads at prediction time. A column can supply one number or several.</p></div></div>
       <div class="ds-pair"><b>y</b><div><strong>${esc(names[target])} · target</strong><p>The known answer used for learning. At prediction time the model returns ${esc(output)}.</p></div></div>`,"ds-tint")}</div>
@@ -62,6 +63,7 @@
     if(d){
       if(k==="segment")return "Recorded before assignment. Use one indicator per segment to avoid inventing an order between groups.";
       if(k===d.features[4])return "Random noise by design. Include it as a control to see whether an apparent gain holds up.";
+      if(d.reasons?.[k])return d.reasons[k];
       if(L.inputReasons[k])return L.inputReasons[k];
     }
     if(pr.late)return "The name suggests later information. Verify its timestamp and how it was recorded.";
@@ -95,7 +97,8 @@
     csv:["Recent activity","Events with a timestamp and a customer key","count events in [cutoff − 30 days, cutoff)","A recent burst of activity might predict renewal. Use a left join so people with no activity remain in the data."]
   };
   function plan(b){
-    const [idea,source,calc,why]=ideas[b.src.d?.key??"csv"];
+    const first=b.src.d?.lessons?.[0];
+    const [idea,source,calc,why]=first?[first.title,first.source,first.keys.join(" ÷ "),first.why]:ideas[b.src.d?.key??"csv"];
     return box("How do I find a useful input?",`<p>Work backward from <b>${esc(b.src.names[b.target])}</b>. Name something that might help predict it. Find a measurement you could have recorded in time, then specify its units and time window.</p>
       ${note(idea,`<b>Look for</b> · ${source}.<br><b>Calculate</b> · ${calc}.<br>${why}`)}
       <details class="ds-solution"><summary>What if the field I need is missing?</summary>
@@ -119,13 +122,15 @@
       <div><b>${esc(k)}</b>${d?`<small>${esc(d.fields[k])}</small>`:""}
       <span class="ds-tag">${pr.type} · ${pr.unique} distinct · ${pr.missing} missing</span>
       <small>${sample.map(esc).join(" · ")}</small></div>
-      <div><p>${esc(reason(b,j,pr))}</p>${d&&L.inputSources[k]?`<small><b>Example source</b> · ${esc(L.inputSources[k])}</small>`:""}<small>${esc(evidence(b,p,j))}</small></div>
+      <div><p>${esc(reason(b,j,pr))}</p>${d&&(d.sources?.[k]||L.inputSources[k])?`<small><b>Example source</b> · ${esc(d.sources?.[k]||L.inputSources[k])}</small>`:""}<small>${esc(evidence(b,p,j))}</small></div>
       ${pr.blocked?`<strong class="ds-tag">${j===b.target?"Target y":pr.copy?"Target copy":k==="id"||b.mode==="group"&&j===b.splitKey?"ID":"Future"}</strong>`:pick("Role of "+k,"role:"+j,roles,b.roles[j])}</div>`;
     }).join("");
     return `<p class="ds-lead">Imagine predicting ${esc(names[b.target])} ${esc(b.when||"before the outcome")}. Which fields can you collect for the next ${esc(b.unit||"example")}?</p>
     ${note("A useful input passes three checks",`<b>Available?</b> Check timestamps and how the field was made. <b>Plausible?</b> Explain what it adds. <b>Helpful?</b> In step 5, remove it and compare validation loss. A weak correlation can hide an interaction. A strong one can reveal leakage.`)}
-    ${plan(b)}
+    ${note("How to add a variable",`<b>Already in the table?</b> Find its column below. Change its role from Leave out to Known · use number or Known · use category. This includes it in every row.<br><b>Need to calculate it?</b> Set the source columns to Known · formula only to keep just the result, or choose Known · use number to keep the originals too. Then select <b>+ Add variable</b>.`)}
+    <div class="ds-row">${button("step:2","+ Add variable","pri")}<b>${p.width} inputs selected</b></div>
     ${box(d?"Challenge the starting choices":"Review your columns",`<p>${d?"Start with measurements available before the outcome. We leave out random noise and the intervention, which may still be undecided. The example sources show how you might measure the simulated fields in real records.":"All predictors start off. Select Known only for fields available at the cutoff. A name or correlation cannot prove availability."} Use <b>number</b> for a measurement where differences matter, <b>category</b> for an unordered label such as region, and <b>formula only</b> for a source like a date. Keep record keys for joins. Mark information you learn afterward as <b>recorded too late</b>.</p>${cards}`)}
+    ${plan(b)}
     ${box("What you selected",`<p>${esc(p.groups.map(g=>g.label).join(", ")||"No inputs selected yet.")}</p><p>${p.groups.length} usable fields produce <b>${p.width} numeric inputs</b>. A category can expand into several columns. This lab uses up to 20 levels per category and 64 inputs in total. Profiles and correlations use training rows only.</p>${notes(p)}`)}`;
   };
 }
@@ -140,7 +145,8 @@
   };
   function suggestions(b){
     const {d,names}=b.src;if(!d)return [];
-    return [...recipes[d.key].map(([op,a,v,name,why])=>({op,name,why,a:names.indexOf(a),b:P.unary(op)?-1:names.indexOf(v),value:P.unary(op)?v:0})),
+    const choices=d.lessons?.map(r=>[r.op==="÷"?"ratio":"threshold",r.keys[0],r.cut??r.keys[1],r.name,r.why])??recipes[d.key];
+    return [...choices.map(([op,a,v,name,why])=>({op,name,why,a:names.indexOf(a),b:P.unary(op)?-1:names.indexOf(v),value:P.unary(op)?v:0})),
       {name:"prior_mean",op:"pastMean",why:`Use ${d.history} recorded before prediction. Aggregate to one number per ID instead of duplicating the target across joined rows.`},
       {name:"event_count",op:"pastCount",why:"Preserve how many observations support the mean. Distinguish a missing history from measured zero."}];
   }
@@ -190,9 +196,10 @@ LEFT JOIN (
       const add=!P.canUse(b,v)?button("step:1","Review source roles"):b.recipes.some(o=>o.name===v.name)?"<b>Added ✓</b>":button("add:"+j,"Add this input");
       return box(v.name,`<p>${esc(v.why)}</p>${sampleCalc(b,v)}${add}`);
     }).join("");
-    const compute=ok?'<div id="ds-preview">'+sampleCalc(b,r)+'</div>'+button("add","Add calculated input","pri"):`<p>Mark ${two?"two distinct":"one"} ${r.op==="days"?"date":"numeric"} fields as known. Formula only keeps the raw value out of X.</p>${button("step:1","Review sources")}`;
+    const compute=ok?'<div id="ds-preview">'+sampleCalc(b,r)+'</div>'+button("add","Add calculated input","pri"):`<p>Open Inputs and choose Known · formula only or Known · use number for ${two?"two different":"one"} ${r.op==="days"?"date":"numeric"} ${two?"columns":"column"}. Formula only keeps the raw value out of the model.</p>${button("step:1","Review sources")}`;
     const added=b.recipes.map((a,i)=>`<div class="exp-spread ds-rule"><span><b>${esc(a.name)}</b> · ${esc(P.describe(a,names))}</span>${button("remove:"+i,"Remove")}</div>`).join("");
     return `<p class="ds-lead">If the useful clue is missing from the table, build it from earlier observations. Ratios measure rates, differences measure changes, and counts summarize events.</p>
+    ${note("Try a new input",d?"Choose Add this input on a worked example, or use Build a formula below to design your own. The preview uses one row. We apply the same rule to all rows.":"For a cost per unit, choose Ratio. Pick the total cost first and the quantity second. Give the result a name, then select Add calculated input. With the example rows, choose bill then speed. The first row gives $60 ÷ 100 Mbps = $0.60 per Mbps.")}
     ${rows(b,p)}${cards?`<div class="ds-grid">${cards}</div>`:""}
     ${box("Build a formula",`${custom}<p>${esc(P.operations[r.op][2])}</p>${compute}`)}
     ${d?pastEvents(b):""}
@@ -219,18 +226,37 @@ LEFT JOIN (
         `<p>3. Standardize this row with those same training values. We divide by n because we are describing the fitted training data. Standardization puts different measurement units on a common scale.</p>`+
         math(`x${j+1} = (${f(z,5)} − ${f(g.center,5)}) ÷ ${f(g.scale,5)} ≈ ${f(value,5)}`)+`<p>This value is ${f(Math.abs(value),3)} training SDs ${value<0?"below":value>0?"above":"from"} the center.</p>`;
     }
+    if(col.type==="number"&&b.scaling!=="standard"){
+      const z=x??g.fill;
+      work=b.scaling==="raw"?math(`Keep ${f(z,6)} in the original units.`):
+      `<p>Find the smallest and largest values on the training rows. Subtract the minimum from this value, then divide by the full distance from minimum to maximum.</p>`+
+      math(`Minimum = ${f(g.min,6)} · Maximum = ${f(g.max,6)}\nRange = ${f(g.max,6)} − ${f(g.min,6)} = ${f(g.divisor,6)}\nx${j+1} = (${f(z,6)} − ${f(g.min,6)}) ÷ ${f(g.divisor,6)} ≈ ${f(value,6)}`)+
+      "<p>0 means the smallest training value and 1 means the largest. A new record can go outside that range.</p>";
+    }
     const gap=[...p.train,...p.valid].find(r=>g.values[r]===null);
-    return box("Reconstruct one input",`<div class="ds-row">${pick("Input coordinate","axis",p.columns.map((v,k)=>[k,`x${k+1} · ${v.name}`]),j)}${gap==null?"":button("row:"+gap,"Show a missing value")}</div>${explanation}
+    return box("Reconstruct one input",`<div class="ds-row">${pick("Input coordinate","calcAxis",p.columns.map((v,k)=>[k,`x${k+1} · ${v.name}`]),j)}${gap==null?"":button("row:"+gap,"Show a missing value")}</div>${explanation}
       <div class="ds-row"><label class="ds-field"><span>Calculate x${j+1} yourself</span><input id="ds-answer" type="number" step="any" placeholder="Within 0.01"></label>${button("check","Check my answer")}</div>
       <div id="ds-feedback" role="status"></div><details class="ds-solution" open><summary>Show each calculation</summary>${work}</details><div class="ds-row">${button("connect:"+j,`Follow x${j+1} into the first neuron →`,"pri")}</div>`);
   }
   P.pages[3]=(b,p)=>{
     const i=b.row,ids=[...new Set([i,...p.train.slice(0,4)])].slice(0,4);
+    const j=b.axis,col=p.columns[j],g=col.group,x=g.values[i]??g.fill;
+    const compare=col.type==="number"?`<div class="teach-values">
+      <div><small>Raw</small><strong>${f(x,4)}</strong></div>
+      <div><small>0–1 scale</small><strong>${f((x-g.min)/(g.max-g.min),4)}</strong></div>
+      <div><small>Standardized</small><strong>${f((x-g.center)/g.scale,4)}</strong></div></div>`:"<p>This input is a yes or no indicator. It stays 0 or 1. Select a measurement to see three scales.</p>";
+    const norm=box("How does normalization work?",`<p>Suppose three bills are $40, $60 and $80. On a 0–1 scale the lowest becomes 0 and the highest becomes 1. The middle is ($60 − $40) ÷ ($80 − $40) = 0.5. That is halfway along the range, not a 50% chance of anything.</p>
+    <div class="ds-form">${pick("Which value should we follow?","axis",p.columns.map((c,k)=>[k,c.name]),j)}
+    ${pick("Scale used for training","scaling",[["raw","Raw · keep original units"],["minmax","Normalize · 0 to 1"],["standard","Standardize · average at 0"]],b.scaling)}</div>
+    ${compare}<p><b>Row ${i+1}</b> · The network receives <b>${f(p.X[i][j],5)}</b> for ${esc(col.name)}.</p>
+    <p>${b.scaling==="raw"?"Raw values are easy to read. Large numbers can dominate distance calculations or make a network harder to train.":b.scaling==="minmax"?"Normalize to compare positions within a range. One extreme value can squeeze most rows close together.":"Standardization asks how far a number sits above or below average. One unit is one standard deviation, a measure of the typical spread. This is a useful starting point for neural networks and distance comparisons."}</p>
+    <small>Changing the scale rebuilds the inputs and resets training. All three use only training rows to learn the conversion. Keep it fixed for future records.</small>`);
     const controls=pick("Missing numbers","fill",[["median","Training median"],["mean","Training mean"],["zero","Zero"]],b.fill)+
       `<label class="ds-tick"><input type="checkbox" data-param="flags" ${b.flags?"checked":""}> Include missing flags</label>`;
     const assigned=p.output==="linear"?`For stable training, scale the numeric answer too. (${f(p.actual[i],4)} − ${f(p.mu,4)}) ÷ ${f(p.sd,4)} ≈ ${f(p.y[i],5)}. Convert it back before scoring.`:`${p.labels.map((k,i)=>`${k} → ${i}`).join(" · ")}. ${p.output==="softmax"?"Each class gets its own output.":"Predict the probability of class 1."}`;
     const codes=p.columns.map((col,j)=>`<button data-do="axis:${j}" aria-pressed="${j===b.axis}" class="ds-cell"><small>x${j+1} · ${esc(col.name)}</small><b>${f(p.X[i][j],4)}</b></button>`).join("");
     return `<p class="ds-lead">An input vector is one row of numbers in a fixed order. Stack those rows to get X. The target y stays separate. Select any number to see how it was made.</p>
+    ${norm}
     ${rows(b,p)}
     ${box(`Row ${i+1} · ${p.width} model inputs`,`<div class="ds-vector">${codes}</div><p><b>Target ${esc(b.src.names[b.target])}</b> · ${esc(assigned)}</p><div class="ds-row">${controls}</div>
     <p class="ds-sub">Changing a fill rule or flag rebuilds the matrix and resets training. Calculations use full precision.</p>`)}

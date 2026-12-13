@@ -328,7 +328,7 @@ print("p", p, "next weights", w - ${s.lr} * gradient)`,
     keywords:
       "neural net MLP Adam SGD backpropagation learning rates hidden layers validation activations TensorFlow Keras training",
     blurb:
-      "Wire up a binary classifier, watch the weights and losses change, and decide when to stop before testing on unseen rows.",
+      "Pick a yes or no question. Follow one row through each layer, train the network and try a new row of your own.",
     init: (d) => ({
       ...settings(d, true),
       depth: 2,

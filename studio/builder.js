@@ -44,6 +44,12 @@
   let active;
   function render(view,start){
     let b=active??create(P.sample(L.cohort()));
+    if(L.openBuild){
+      const src=P.sample(L.generate(L.openBuild.cohort));
+      b=create(src,src.names.indexOf(L.openBuild.target));
+      L.openBuild=null;
+    }
+    if(start===3&&b.p?.width)b.axis=Math.max(0,b.p.columns.findIndex(col=>col.type==="number"));
     if(start!==undefined)b.page=start;
     active=b;
     view.innerHTML='<div class="wrap ds" id="build-root"></div>';
@@ -60,7 +66,7 @@
       if(page>=5)fit(b);
       const link=(i,label,cls="")=>button(`step:${i}`,label,cls);
       const navigation=stages.map((name,i)=>`<button data-do="step:${i}" ${page===i?'aria-current="step"':""}><span>${i+1}</span>${name}</button>`).join("");
-      root.innerHTML=`<div class="exp-spread ds-top"><div class="exp-kicker"><a href="#labs">Labs</a> / Dataset to model</div>
+      root.innerHTML=`<div class="exp-spread ds-top"><div class="exp-kicker"><a href="#start">Choose a question</a> / <a href="#labs">Labs</a></div>
         <div class="ds-row"><span>${esc(src.name)} · ${src.rows.length} rows</span>${!src.d?button("clear","Clear CSV"):page?link(0,"Change data"):""}</div></div>
         <h1>From dataset to model</h1>
         <nav class="ds-nav" aria-label="Build a model">${navigation}</nav>
@@ -91,8 +97,9 @@
         const old=b;active=b=create(b.src,v);b.unit=old.unit;b.when=old.when;
       }else if(k==="role"){
         b.roles[+n]=x;prepare(b);
-      }else if(["kind","yes","mode","splitKey","flags","fill","seed"].includes(k)){
+      }else if(["kind","yes","mode","splitKey","flags","fill","seed","scaling"].includes(k)){
         b[k]=k==="splitKey"||k==="seed"?v:k==="flags"?el.checked:x;prepare(b);
+      }else if(k==="calcAxis"){b.axis=v;
       }else if(["axis","row","unitIndex","weight","focus","layer"].includes(k)){
         b[k]=v;
         if(k==="layer"){b.unitIndex=0;b.weight=0;}
@@ -134,9 +141,16 @@
       if(k==="step"){
         if(n>0&&!p)return warning(b.error);
         if(n>2&&!p.width)return warning("Choose an available input in Inputs or build a feature in Formulas.");
+        if(n===5&&b.page!==5&&b.layer===0)b.weight=b.axis;
         b.page=n;paint(true);return;
       }
       if(k==="clear")return newData(P.sample(L.cohort()));
+      if(k==="sampleRows"){
+        const area=$("#ds-paste",root);
+        if(area.value.trim())return warning("The example needs an empty box. Clear the box or use your current rows.");
+        area.value="bill,speed,tickets,churn\n60,100,3,1\n60,300,0,0\n80,500,1,0\n45,100,4,1\n95,1000,0,0\n75,300,1,1\n90,500,2,1\n55,100,0,0\n65,300,2,0\n70,100,1,1\n90,1000,0,0\n50,100,3,1";
+        area.focus();return;
+      }
       if(k==="paste")return newData(P.csv($("#ds-paste",root).value));
       if(k==="row"){b.row=n;b.custom=null;}
       const reveal=selector=>{paint();$(selector,root).scrollIntoView({block:"start"});};
@@ -154,7 +168,7 @@
       if(k==="check"){
         const response=$("#ds-answer",root).value;
         const right=p.X[b.row][b.axis],correct=response.trim()&&Number.isFinite(+response)&&Math.abs(+response-right)<=.01;
-        $("#ds-feedback",root).textContent=correct?"Correct to within 0.01. Try another input.":`Try again. ${p.columns[b.axis].type==="number"?"Subtract the training mean, then divide by the fitted SD.":"Use 1 for a match and 0 otherwise."}`;return;
+        $("#ds-feedback",root).textContent=correct?"Correct to within 0.01. Try another input.":`Try again. ${p.columns[b.axis].type==="number"?(b.scaling==="raw"?"Use the filled value as it is.":b.scaling==="minmax"?"Subtract the training minimum, then divide by the training range.":"Subtract the training mean, then divide by the fitted SD."):"Use 1 for a match and 0 otherwise."}`;return;
       }
       if(k==="export"){download("model_matrix.csv",P.designCSV(p));return;}
       if(k==="python"){download("predict.py",P.python(b,p));return;}
@@ -167,6 +181,10 @@
       if(k==="preset"){b.layers=P.architecture(arg);reset(b);}
       if(k==="push"&&b.layers.length<4){b.layers.push({width:4,act:"relu"});reset(b);b.layer=b.layers.length-1;}
       if(k==="pop"&&b.layers.length){b.layers.pop();reset(b);}
+      if(k==="walk"){
+        b.weight=n>b.layer?b.unitIndex:n===0?b.axis:0;
+        b.layer=n;b.unitIndex=0;return reveal("#ds-path");
+      }
       if(k==="layer"){b.layer=n;b.unitIndex=0;b.weight=0;}
       if(k==="node"){b.layer=n;b.unitIndex=+cmd.split(":")[2];b.weight=0;return reveal("#ds-connection");}
       if(k==="reset")reset(b);
@@ -207,7 +225,7 @@
           const file=e.target.files[0];if(!file)return;
           if(file.size>1048576)throw Error("Choose a sample up to 1 MB.");
           const source=P.csv(await file.text());if(!disposed)newData(source);
-        }else if(e.target.dataset.param!=="recipe:value")input(e.target);
+        }else if(e.target.dataset.param!=="recipe:value"&&!e.target.dataset.param?.startsWith("custom:"))input(e.target);
       }catch(error){warning(error.message);}
     });
     root.addEventListener("click",e=>{
@@ -219,4 +237,5 @@
   P.running='<div class="ds-running" hidden role="status"><span></span>'+button("stop","Stop")+"</div>";
   F.routes.build=view=>render(view,0);
   F.routes.layers=view=>render(view,5);
+  F.routes.scale=view=>render(view,3);
 }

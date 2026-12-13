@@ -2,9 +2,23 @@
 
 [![Open Full Guide](assets/open-full-guide.svg)](https://twheeler1442.github.io/data-science-ref/)
 
+[Start with a question](https://twheeler1442.github.io/data-science-ref/#start) · [Enter your own data](https://twheeler1442.github.io/data-science-ref/#build) · [Learn normalization](https://twheeler1442.github.io/data-science-ref/#scale) · [Browse all labs](https://twheeler1442.github.io/data-science-ref/#labs)
+
 Learn data science by running experiments in your browser. Start with a SQL query, use its output in a model and check what changed on unseen rows. The guide runs as a static site with no build step, API key or application server.
 
 [![Interactive home page with a noise slider and fitted regression line](screenshots/desktop-home.webp)](https://twheeler1442.github.io/data-science-ref/)
+
+## Your first experiment
+
+Open [Start with a question](https://twheeler1442.github.io/data-science-ref/#start) and choose **Fiber customers**, **Predict a yes or no outcome** and **Neural network**. The question is which accounts will cancel within 90 days. Select **Walk me through it**.
+
+1. Read a single customer’s row. The column `churn` tells you the answer later. Select **+ Add variable** to build a clue you could have known in advance.
+2. Choose **Divide**, then **Add cost_per_mbps to this lab**. Two people pay $60. The first gets 100 Mbps and pays $0.60 per Mbps. The second gets 300 Mbps and pays $0.20 per Mbps. Check the math for the customer in your row.
+3. Select **Next**. Compare the raw value, normalization and standardization. Open the calculation to see where the average and spread come from.
+4. Choose **2 × 4**. Follow your value into the first layer, pick a neuron and see its contribution in the second layer. Follow the signals to the final probability.
+5. Train one epoch. Then try your own numbers. Change the bill and speed to test the two $60 examples while keeping the trained weights fixed.
+
+To investigate whether a credit **caused a change** in cancellations, choose **Test a change in event rates**. Compare the randomly assigned groups. The guide shows what counts as evidence, how to interpret the size of a gap and what a p-value can tell you.
 
 ## Build a model from a dataset
 
@@ -21,13 +35,15 @@ Start with **Fiber customers** and ask which accounts will leave in the next 90 
 7. In **Training**, compare three architectures on the same rows and watch a weight change after a batch. Use validation error to choose how complex a model you need.
 8. In **Prediction**, change one value with the weights fixed and score the reserved test rows. Save `model_matrix.csv` and `predict.py` together and run `python3 predict.py` to reproduce the traced row’s forward pass. The export uses the original row and current weights.
 
-**Your own data** works in this walkthrough. Open or paste a de-identified CSV with a header, up to 1 MB, 3,000 records and 60 columns. Rows stay in the active browser tab and clear on reload. Set the target and mark which columns were known at prediction time. The app can flag suspicious names and exact target copies. You still need to check when each field was created. Aggregate any separate event log before import. The built-in samples include their own event tables.
+**Your own data** works in this walkthrough. Select **Open CSV** or paste a range from Excel or Sheets, including the header. You can also choose **Fill with example rows** and edit the numbers. Use de-identified data, up to 1 MB, 3,000 records and 60 columns. Rows stay in the active browser tab and clear on reload. Set the target and mark which columns were known at prediction time. Imported columns begin excluded. In **Inputs**, choose **Known · use number** for a measurement or **Known · use category** for a label. Use **Known · formula only** if the column is needed only to calculate another variable. The app can flag suspicious names and exact target copies. You still need to check when each field was created. Aggregate any separate event log before import. The built-in samples include their own event tables.
 
 The builder fits preprocessing on training rows, supports up to 64 encoded inputs and 20 levels per categorical field, and trains dense networks with zero to four hidden layers. Choose a numeric target for regression or 2–12 classes for classification. The layer reference also explains when to consider convolutions, embeddings, recurrent layers and attention. Use fresh data to evaluate a model once you have tuned it against a test score.
 
 ## Follow a walkthrough
 
-Every lab has a **Walkthrough** with a question to investigate, a setting to change and a worked example tied to your current results. Use **All steps** to jump to a topic or **Hide** to explore on your own. Example buttons change the real lab controls. **Find control** takes you to a setting and **↑ Walkthrough** brings you back.
+Every lab starts with **Learn by doing**, a short series of interactive steps. The 22 experiments in statistics, SQL, machine learning and neural networks can switch between ten simulated datasets. The other 14 quick simulations use their own examples. In labs with an **Add variable** button, try a suggested calculation or select **My own formula** to combine columns. Calculated variables stay within the current lab. Use the eight-step builder for uploaded files.
+
+Choose **Full walkthrough** for the longer guide with a question to investigate, a setting to change and a worked example tied to your current results. Use **All steps** to jump to a topic or **Hide** to explore on your own. Example buttons change the real lab controls. **Find control** takes you to a setting and **↑ Walkthrough** brings you back.
 
 Start with [one neuron](https://twheeler1442.github.io/data-science-ref/#lab-neuron-step) or open the [17-step network builder](https://twheeler1442.github.io/data-science-ref/#lab-network-builder).
 
@@ -65,7 +81,7 @@ On a phone, **Data** opens the cohort controls and **Edit** opens variables and 
 
 ## Data and interpretation
 
-The four generators create 80–1,200 independent simulated observations, a randomized assignment (`variant`), an observed segment, numeric inputs and zero to five earlier events per ID. Each includes a noise feature you can deliberately add. All figures and relationships are invented for teaching.
+The ten generators create 80–1,200 independent simulated observations, a randomized assignment (`variant`), an observed segment, numeric inputs and zero to five earlier events per ID. Each includes a noise feature you can deliberately add. All figures and relationships are invented for teaching.
 
 | Dataset | Row | Numeric outcome | Binary event | Earlier event value |
 |---|---|---|---|---|
@@ -73,6 +89,12 @@ The four generators create 80–1,200 independent simulated observations, a rand
 | Online shoppers | Shopper | 30-day spend ($) | Purchase | Basket value ($) |
 | Hockey matchups | Independent game | Goals scored | Win | Prior shot count |
 | Home listings | Listing | Sale price ($1,000s) | Sale within 30 days | Nearby sale ($1,000s) |
+| Students and exams | Student | Score out of 100 | Score of at least 70 | Previous quiz score |
+| Marketing campaigns | Campaign | Orders next week | At least 20 orders | Weekly leads |
+| Delivery routes | Planned route | Trip time in minutes | Over two hours | Earlier trip duration |
+| Factory equipment | Machine | Idle minutes next shift | At least 25 minutes lost | Earlier idle minutes |
+| Coffee shop sales | Shop | Sales today ($) | At least $1,000 in sales | Previous daily sales |
+| Race car qualifying | Qualifying run | Lap time in seconds | Under 92 seconds | Previous lap time |
 
 - **View data** opens a paginated preview and dictionary. Choose a table to download its CSV. The statistics, ML and neural-network walkthroughs include copyable Python examples for the current configuration. Run them in a local Python environment with the listed libraries. Python solvers and random streams can give different estimates.
 - The guided SQL editor runs a single read-only SELECT or WITH query in a disposable worker with an eight-second limit. It checks column positions, values and row order, ignoring aliases and rounding numeric comparisons to four decimal places. The result limit is 2,500 rows.
@@ -117,6 +139,9 @@ engine.js             lesson player: steps, visuals, predict / compute / fill / 
 lessons*.js           the 101 guided lessons, one file per track (SQL split across four)
 labs.js               14 quick simulations
 studio/core.js        seeded datasets and event history
+studio/start.js       questions, method choices and reasons
+studio/coach*.js      beginner steps, live calculations and editable inputs
+studio/coach.css      responsive beginner lessons
 studio/inference.js   distributions, tests and resampling
 studio/fit.js         fitting, evaluation and cross-validation
 studio/workspace.js   shared controls, data preview, comparisons and checkpoints
@@ -160,6 +185,7 @@ npx playwright install chromium
 node tests/browser.cjs
 node tests/walkthroughs.cjs
 node tests/dataset-browser.cjs
+node tests/coach-browser.cjs
 ```
 
 ## License

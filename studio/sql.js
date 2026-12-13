@@ -253,6 +253,7 @@
     function error(msg) {
       cancel();
       box.innerHTML = `<div class="msg bad">${esc(msg)}</div>`;
+      c.updateGuide?.();
     }
     box.innerHTML = `<p class="muted" role="status">Running in SQLite…</p>`;
     worker.onerror = () => error("SQLite could not start. Serve the guide over HTTP and try again.");

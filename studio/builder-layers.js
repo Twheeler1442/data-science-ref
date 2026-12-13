@@ -112,11 +112,38 @@
       ["Self-attention","Learns which other positions to combine for each item.","Longer sequences with important distant relationships. Mask future events when predicting the next one."],
       ["Dropout","Randomly zeros a fraction of activations during training.","Regularization when training error falls but validation error worsens. Disabled for prediction."],
       ["Batch normalization","Rescales activations with batch statistics, then learns a scale and offset.","Deeper networks with representative batches. Prediction uses accumulated statistics."]])}</details>`;
+  function follow(b,p,t){
+    const l=b.layer,j=b.weight,final=l===b.layers.length;
+    const bias=t.weights.at(-1),isBias=j===t.input.length-1;
+    const title=final?"Output · make a prediction":`Hidden layer ${l+1} · ${l?"combine earlier signals":"combine the inputs"}`;
+    const start=isBias?"Bias":l===0?p.columns[j].name:`Neuron ${j+1} of layer ${l}`;
+    const clue=l?`This neuron receives all ${t.input.length-1} signals from the previous layer. Each one carries a combination of earlier inputs.`:
+      `This neuron reads ${p.width} numbers from row ${b.row+1}. For each one, multiply its value in the Matrix by the weight on that connection. Add those pieces together.`;
+    const activation=final?p.output:b.layers[l].act;
+    const explain={
+      tanh:"Tanh keeps the sign and squeezes the sum between −1 and 1.",
+      relu:"ReLU sends zero for a negative sum and keeps a positive sum.",
+      sigmoid:"Sigmoid turns the sum into a value between zero and one.",
+      softmax:"Softmax compares all the final scores and divides the probability among the classes.",
+      linear:"The last neuron passes the sum through unchanged. We trained on answers measured in standard deviations, so we need to undo that step."
+    };
+    const predicted=p.output==="linear"?`${f(t.out[0],5)} × ${f(p.sd,5)} + ${f(p.mu,5)} ≈ ${f(P.decode(p,t.out),4)}. Multiply by the training spread and add the training average to recover the original units.`:
+      `The model estimates ${pct(t.a,2)} for ${esc(b.src.names[b.target])} = ${esc(p.labels[p.output==="sigmoid"?1:b.unitIndex])}.`;
+    const next=final?"Next · Train the model →":l+1===b.layers.length?"Follow it to the output →":`Follow it to hidden layer ${l+2} →`;
+    const from=t.input[j]*t.weights[j];
+    return `<div id="ds-path">${box(title,`
+      <p>${clue} A bias is an extra starting value that can shift the sum even when the inputs are zero.</p>
+      ${math(`Row ${b.row+1} · ${start} → neuron ${b.unitIndex+1}\n${isBias?"":`${f(t.input[j],5)} × weight (${f(t.weights[j],5)}) ≈ ${f(from,5)}\nOther inputs together ≈ ${f(t.z-bias-from,5)}\n`}Total from inputs ${f(t.z-bias,5)} + bias (${f(bias,5)}) ≈ ${f(t.z,5)}\n${P.modes[activation]} → ${f(t.a,5)}`)}
+      <p>${explain[activation]} ${final?predicted:`The result, <b>${f(t.a,5)}</b>, goes to every neuron in the next layer. Follow it to see how the next neuron uses it.`}</p>
+      <div class="ds-row">${l?button("walk:"+(l-1),"← Previous layer"):button("input:"+(isBias?0:j),"← See the input")}
+      ${button(final?"step:6":"walk:"+(l+1),next,"pri")}</div>`,"ds-tint")}</div>`;
+  }
   P.pages[5]=(b,p)=>{
     const t=P.trace(p,b.run,b.row,b.layer,b.unitIndex);
     return `<p class="ds-lead">Read from left to right. Each column is a layer and each number is its value for one row. Your matrix fixes the input count and your question fixes the output count. You choose the hidden layers.</p>
       ${box("Follow one forward pass",presets()+rows(b,p)+geometry(b,p,t)+`<div class="ds-row"><b>Epoch ${b.run.history.length-1}</b>${!b.final?button("train:1","Train one epoch","pri"):"Test scored"}${button("reset","Reset weights")}</div>${P.running}
         ${note("A prediction for row "+(b.row+1),`${b.run.history.length===1?"These weights are untrained. Train an epoch to see what changes. ":""}${p.output==="linear"?`Multiply ${f(t.out[0],5)} by the training target SD (${f(p.sd,4)}) and add its mean (${f(p.mu,4)}) to get ${f(P.decode(p,t.out),4)}.`:p.output==="sigmoid"?`The last number estimates a ${pct(t.out[0],2)} chance of ${esc(b.src.names[b.target])} = ${esc(p.labels[1])}. The other class gets ${pct(1-t.out[0],2)}.`:p.labels.map((v,i)=>esc(v)+" "+pct(t.out[i],2)).join(" · ")}`)}`)}
+      ${follow(b,p,t)}
       ${box("Design the network",stageControl(b,p))}
       <div id="ds-connection">${inspect(b,p,t)}</div>
       ${box("Count what the network must learn",summaryTable(b,p))}${reference()}

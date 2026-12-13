@@ -166,8 +166,26 @@
     const d = L.cohort(),
       s = lab.init(d),
       lesson = F.lessons.find((x) => x.id === lab.lesson);
+    const plan=L.plan;
+    L.plan=null;
+    if(plan?.method===lab.id && plan.key===d.key) {
+      if(s.features && (plan.task===1||plan.task===0)){
+        s.target=plan.target;
+        s.binary=s.target===d.label;
+      }
+      if(lab.id==="permutation")s.v=plan.target;
+    }
     const ctx = { lab, d, s, root, pin: previous?.pin };
-    if (previous) L.restore(s, previous.s, d);
+    if (previous) {
+      for (const recipe of Object.values(previous.d.derived || {})) {
+        if (recipe.op === "÷" && d.rows.some(row => row[recipe.keys[1]] === 0)) {
+          F.toast("Removed " + recipe.name + " because a divisor is zero in this sample.");
+          continue;
+        }
+        L.addDerived(d,recipe);
+      }
+      L.restore(s, previous.s, d);
+    }
     const index = L.labs.indexOf(lab) + 1;
     root.innerHTML = `<div class="exp-spread exp-crumb"><div><a href="#labs">Labs</a> / ${L.groups[lab.part]} / ${String(index).padStart(2, "0")}</div>
       <div class="row">${lesson ? `<a href="#lesson-${lesson.id}">Related lesson</a>` : ""}${btn("reset", "Reset lab")}</div></div>
@@ -197,6 +215,7 @@
     ctx.inputs = () => {
       controls.innerHTML =
         `<div class="exp-spread"><h2>${lab.part === "sql" ? "Query setup" : "Experiment setup"}</h2><span class="exp-live">Live</span></div>` +
+        (s.features || (lab.part==="stats"&&lab.id!=="rates") || ["sql-filter","sql-summary","sql-rank"].includes(lab.id) ? '<button class="btn sm pri teach-new" data-new-variable>+ Add variable</button>' : "") +
         lab.controls(ctx) +
         '<button data-action="input-toggle" class="exp-apply btn pri">See results ↓</button>';
     };
@@ -340,7 +359,8 @@
       if (k === "features") {
         const safe = v.filter((name) => d.features.includes(name) && name !== old.target);
         s[k] = safe.length ? safe : [d.features.find((name) => name !== old.target)];
-      } else if (v !== "prior_avg" || d.fields.prior_avg) s[k] = v;
+      } else if (["v", "y"].includes(k) && !d.fields[v]) continue;
+      else if (v !== "prior_avg" || d.fields.prior_avg) s[k] = v;
     }
     if (s.y && s.v === s.y) s.y = d.numeric.find((k) => k !== s.v);
   };

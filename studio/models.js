@@ -46,7 +46,7 @@
   function features({ s, d }) {
     return (
       `<fieldset class="exp-fields"><legend>Input variables · ${s.features.length}</legend>${d.features
-        .filter((k) => k !== s.target)
+        .filter((k) => k !== s.target && !d.derived?.[k]?.keys.includes(s.target))
         .map(
           (k) => `<label>
       <input type="checkbox" data-field="use_${k}" ${s.features.includes(k) ? "checked" : ""} ${s.features.includes(k) && s.features.length === 1 ? "disabled" : ""}>
@@ -82,7 +82,7 @@
   function change({ s, d }, key, value, old) {
     if (key === "target") {
       s.binary = s.target === d.label;
-      s.features = s.features.filter((k) => k !== s.target);
+      s.features = s.features.filter((k) => k !== s.target && !d.derived?.[k]?.keys.includes(s.target));
       if (!s.features.length) s.features = [d.features.find((k) => k !== s.target)];
     }
     if (key.startsWith("use_")) {
@@ -799,11 +799,12 @@ for model in models:
   L.predictForm = ({ out, s, d }, data) => {
     const row = data.test[s.row - 1];
     const form = F.$(".exp-predict", out);
+    const rawKeys = L.rawKeys(d, s.features);
     form.innerHTML =
       L.hint(
-        `Start from ID ${row.id}. Edit a value in its original units. The fitted model and reported scores stay fixed. These predictions describe associations, so a change here does not prove a causal effect.`,
+        `Start from ID ${row.id}. Edit a value in its original units. Calculated inputs update with their sources. The fitted model and reported scores stay fixed. These predictions describe associations, so a change here does not prove a causal effect.`,
       ) +
-      `<div>${s.features
+      `<div>${rawKeys
         .map((k) => {
           const column = d.rows.map((r) => r[k]);
           const bounds = [Math.min(...column), Math.max(...column)];
@@ -820,7 +821,7 @@ for model in models:
         output.textContent = "Enter values inside the shown ranges. Whole-number columns require integers.";
         return;
       }
-      const obs = Object.fromEntries(s.features.map((k) => [k, form.elements.namedItem(k).valueAsNumber]));
+      const obs = L.withDerived(d, s.features, Object.fromEntries(rawKeys.map((k) => [k, form.elements.namedItem(k).valueAsNumber])));
       const X = s.scale ? data.encoder.row(obs) : s.features.map((k) => obs[k]);
       const score = data.model.predict(X),
         original = data.predictions[s.row - 1];

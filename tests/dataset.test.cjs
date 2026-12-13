@@ -144,7 +144,7 @@ for(const kind of ["linear","sigmoid","softmax"]){
     if(kind==="linear")close(+result.trim().split(" ").at(-1),P.decode(p,b.run.predict(b.row)))
   })
 }
-test("all four demo datasets support the preset features and both outputs",()=>{
+test("all ten demo datasets support the preset features and both outputs",()=>{
   for(const key of Object.keys(L.datasets)){
     const src=sample(key)
     for(const target of [src.d.label,src.d.amount]){
@@ -157,4 +157,32 @@ test("all four demo datasets support the preset features and both outputs",()=>{
       assert.ok(Number.isFinite(fit.score(p.valid).loss))
     }
   }
+})
+test("pasted spreadsheet rows use tabs, including headers and values with commas",()=>{
+  const src=P.csv('days\t"sales, gross"\tanswer\r\n4\t10\tno\r\n3\t20\tyes\r\n6\t\tno\r\n2\t33\tyes')
+  assert.equal(src.names[1],"sales, gross")
+  assert.equal(src.rows[2][1],null)
+  assert.equal(src.rows[3][2],"yes")
+  assert.equal(P.csv('"sales\tgroup",ok\n11,1\n12,0\n13,0\n14,1').names.length,2)
+})
+test("normalization learns only from training rows and does not rescale flags",()=>{
+  const b=custom(Array.from({length:20},(_,i)=>`2026-02-${String(i+1).padStart(2,"0")},${i===1?"":i},${i%2}`),"day,x,y")
+  b.mode="time";b.roles[1]="number";b.scaling="minmax";
+  const p=P.prepare(b)
+  assert.equal(p.width,2)
+  assert.equal(p.train.length,13)
+  close(p.X[0][0],0)
+  close(p.X[12][0],1)
+  close(p.X[1][0],6.5/12)
+  assert.equal(p.X[1][1],1)
+  assert.equal(p.X[2][1],0)
+  close(p.X[19][0],19/12)
+  b.src.rows[19][1]="999"
+  const next=P.prepare(b)
+  close(next.X[19][0],999/12)
+  assert.deepEqual(next.X.slice(0,13),p.X.slice(0,13))
+  b.scaling="raw"
+  const raw=P.prepare(b)
+  close(raw.X[19][0],999)
+  close(raw.X[1][0],6.5)
 })

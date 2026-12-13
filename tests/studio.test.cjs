@@ -33,7 +33,7 @@ function close(actual, expected, tolerance = 1e-9) {
   assert.ok(Math.abs(actual - expected) < tolerance, `${actual} vs ${expected}`);
 }
 const dataset = (key = "fiber", n = 160, seed = 42) => L.generate({ key, n, seed });
-test("four seeded datasets have stable row prefixes, outcomes and history keys", () => {
+test("ten seeded datasets have stable row prefixes, outcomes and history keys", () => {
   for (const key of Object.keys(L.datasets)) {
     const a = dataset(key),
       b = dataset(key, 320);

@@ -79,7 +79,7 @@
       next = get(".guide-next"),
       show = get(".guide-show"),
       returnBtn = get(".guide-return");
-    let step;
+    let step, coach;
     const last = steps.length - 1;
     // Replace only changed fragments. Keyboard focus stays on the navigation
     // and example buttons even while the simulation runs.
@@ -92,6 +92,7 @@
       if (focused) $(`[data-trace="${focused}"]`, el)?.focus({ preventScroll: true });
     };
     function refresh() {
+      coach?.refresh();
       if (state.closed) return;
       step = build(c)[state.index];
       html("h2", esc(step.title));
@@ -190,7 +191,19 @@
     links.className="ds-launch";
     links.innerHTML='<a href="#build">Choose and calculate inputs from a dataset →</a>' +
       (["network-builder","neuron-step","neural-net"].includes(lab.id)?'<a href="#layers">Explore each layer →</a>':'');
-    guide.before(links);
+    guide.after(links);
+    coach = L.mountCoach(c, guide, {
+      steps: () => build(c),
+      apply: (key,value) => apply(root,key,value),
+      show: (key) => {
+        const el=control(root,key);
+        if(el)reveal(root,el);
+      },
+      open: (i) => {
+        state.closed=false;
+        navigate(i,true);
+      }
+    });
     navigate(state.index);
     if (lab.guided) {
       c.updateGuide = refresh;
@@ -203,7 +216,7 @@
       // displayed values after both manual edits and animation frames.
       const observer = new MutationObserver(refresh);
       for (const box of root.children)
-        if (box !== guide) observer.observe(box, { subtree: true, childList: true, characterData: true });
+        if (box !== guide && box !== coach.element) observer.observe(box, { subtree: true, childList: true, characterData: true });
       root.addEventListener("input", refresh);
       root.addEventListener("change", refresh);
       L.dispose = () => {
@@ -277,13 +290,13 @@
       const noise = d.features[4];
       return `<h3>Why include each input?</h3><p>Toggle a variable to change the live model. These explanations describe the simulated data. Keep at least one input.</p>
     <div class="guide-inputs">${d.features
-      .filter((k) => k !== s.target)
+      .filter((k) => k !== s.target && !d.derived?.[k]?.keys.includes(s.target))
       .map((k) => {
         const active = s.features.includes(k);
         const why =
           k === noise
             ? "A random comparison. This column is generated independently. Apparent gains from including it may vanish on new rows."
-            : reasons[k];
+            : d.derived?.[k]?.why || reasons[k];
         return `<label><input type="checkbox" data-predictor="${k}" ${active ? "checked" : ""} ${active && s.features.length === 1 ? "disabled" : ""}>
       <span><b>${F.esc(k)}</b> · ${F.esc(d.fields[k])}<small>${F.esc(why)}</small>${L.inputSources[k]?`<small><b>Example source</b> · ${F.esc(L.inputSources[k])}</small>`:""}</span></label>`;
       })

@@ -4,6 +4,13 @@
   function csv(text){
     if(text.length>1048576)throw Error("Use a sample up to 1 MB.");
     text=text.replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n");
+    // A copied spreadsheet range uses tabs. Ignore separators inside quoted headers.
+    let delimiter=",",inside=false;
+    for(const c of text){
+      if(c==='"')inside=!inside;
+      if(!inside&&c==="\n")break;
+      if(!inside&&c==="\t"){delimiter="\t";break;}
+    }
     const lines=[];let row=[],field="",quoted=false,closed=false;
     for(let i=0;i<=text.length;i++){
       const ch=text[i]??"\n";
@@ -11,7 +18,7 @@
         if(ch!=='"')field+=ch;
         else if(text[i+1]==='"'){field+='"';i++;}
         else{quoted=false;closed=true;}
-      }else if(ch==="\n"||ch===","){
+      }else if(ch==="\n"||ch===delimiter){
         row.push(field.trim());field="";closed=false;
         if(row.length>60)throw Error("Choose at most 60 columns.");
         if(ch==="\n"){
@@ -26,7 +33,7 @@
     }
     if(quoted)throw Error("A quoted field has no closing quote.");
     const names=lines.shift();
-    if(!names||names.length<2)throw Error("Include a header and at least two comma-separated columns.");
+    if(!names||names.length<2)throw Error("Include a header and at least two columns separated by commas or tabs.");
     if(names.some(k=>!k||k.length>100)||new Set(names).size!==names.length)throw Error("Give each column a unique name of 1–100 characters.");
     if(lines.length<4)throw Error("Include at least four data rows. More rows make comparisons more reliable.");
     const bad=lines.findIndex(r=>r.length!==names.length);
@@ -73,8 +80,8 @@
       return "number";
     });
     return {src,target,roles,kind:pr.type==="number"&&labels.length!==2?"regression":"classification",labels,yes,
-      mode:"shuffle",splitKey:names.findIndex((_,i)=>i!==target),seed:d?.seed||42,recipes:[],fill:"median",flags:true,
-      unit:d?.unit||"",when:d?{fiber:"at the start of the quarter",retail:"before checkout",hockey:"before puck drop",homes:"on the listing date"}[d.key]:""};
+      mode:"shuffle",splitKey:names.findIndex((_,i)=>i!==target),seed:d?.seed||42,recipes:[],fill:"median",scaling:"standard",flags:true,
+      unit:d?.unit||"",when:d?d.when??{fiber:"at the start of the quarter",retail:"before checkout",hockey:"before puck drop",homes:"on the listing date"}[d.key]:""};
   }
   function partition(b){
     const {src:{rows},target,seed,mode,splitKey}=b;
@@ -192,8 +199,11 @@
         const fill=b.fill==="zero"?0:b.fill==="mean"?mean(observed):F.ml.quantile(sorted,.5);
         const complete=train.map(i=>values[i]??fill);
         const center=mean(complete),ss=L.ss(complete,center),scale=Math.sqrt(ss/train.length);
-        Object.assign(g,{fill,center,ss,scale,sorted});
-        if(scale>0&&levels.length>1)write(label,raw=>((raw??fill)-center)/scale,"number");
+        const min=Math.min(...complete),max=Math.max(...complete);
+        const offset=b.scaling==="raw"?0:b.scaling==="minmax"?min:center;
+        const divisor=b.scaling==="raw"?1:b.scaling==="minmax"?max-min:scale;
+        Object.assign(g,{fill,center,ss,scale,sorted,min,max,offset,divisor});
+        if(scale>0&&levels.length>1)write(label,raw=>((raw??fill)-offset)/divisor,"number");
         if(b.flags&&missing)write(`${label} missing`,raw=>+(raw===null),"missing");
       }
       g.end=columns.length;
