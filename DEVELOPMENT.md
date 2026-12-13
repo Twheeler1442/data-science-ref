@@ -49,10 +49,14 @@ node tests/dataset-browser.cjs
 
 Set `GUIDE_URL` to test a different server or `CHROMIUM_PATH` to use an existing Chromium executable.
 
-- **Browser** checks navigation, SQL results, exports, training and saved progress.
+- **Browser** checks every lesson card, lab introduction and directory link. It flags duplicate descriptions and exercises navigation, SQL, exports, training and saved progress.
 - **Coach** follows a calculated feature through the network, edits the source values and checks the beginner steps on a phone-sized screen.
 - **Walkthroughs** exercises the detailed examples, including the controls they change.
 - **Dataset** covers pasted data, file import, transformations, network diagrams and downloaded predictions.
+
+## Check the published guide
+
+The **Open Full Guide** button points to the site root. A server can return a successful status there even when the response is empty or a lesson file is out of date. After GitHub Pages finishes publishing, run `python3 tests/published.py` from the matching commit. It compares both home page URLs, the scripts, stylesheets and data files with the local copy. It only reads the site. Set `GUIDE_URL` to check a different deployment.
 
 ## Reproduce a result
 
