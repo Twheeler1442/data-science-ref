@@ -159,6 +159,7 @@ FG.sectionText = (id) => { const s = SEC[id]; return s ? s.title + "\n" + s.bloc
 let IDX = [];
 function buildIndex() {
   IDX = ORDER.map((id) => { const s = SEC[id]; const text = s.blocks.map(blockText).join(" • "); return { id, part: s.part, title: s.title, lt: s.title.toLowerCase(), text, low: text.toLowerCase() }; });
+  IDX.push({id:"build", part:"lab", title:"From dataset to model",lt:"from dataset to model",text:"Open a CSV, choose inputs and trace neural network layers.",low:"dataset csv select features variables input layer layers neural network feature engineering scaling one hot leakage target calculate"});
   FG.labs.forEach((l) => IDX.push({ id: "lab-" + l.id, part: "lab", title: "Lab: " + l.title, lt: ("lab " + l.title).toLowerCase(), text: l.blurb, low: (l.blurb + " " + (l.keywords || "")).toLowerCase() }));
   const stepText = (steps) => steps.map((s) => [s.h, ...(Array.isArray(s.body) ? s.body : [s.body || ""]), s.q, ...(s.choices || []), s.why].filter(Boolean).map(plain).join(" ")).join(" \u2022 ");
   (FG.lessons || []).forEach((l) => { const t = stepText(l.steps); IDX.push({ id: "lesson-" + l.id, part: "lesson", title: "Lesson: " + l.title, lt: ("lesson " + l.title).toLowerCase(), text: t, low: t.toLowerCase() }); });
@@ -409,6 +410,7 @@ function route() {
   else if (h === "learn") { setTab("learn"); renderLearnIndex(); window.scrollTo(0, 0); }
   else if (PART_META[h]) { setTab("learn"); renderPart(h); window.scrollTo(0, 0); }
   else if (SEC[h]) { setTab("learn"); renderSection(h); }
+  else if (h === "build" || h === "layers") { setTab("labs"); FG.routes[h](view); window.scrollTo(0, 0); }
   else if (h === "labs") { setTab("labs"); renderLabs(); window.scrollTo(0, 0); }
   else if (h.startsWith("lab-")) { setTab("labs"); renderLab(h.slice(4)); }
   else if (h === "progress") { setTab("progress"); renderProgress(); window.scrollTo(0, 0); }

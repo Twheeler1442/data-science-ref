@@ -1,0 +1,100 @@
+/* Dataset and network walkthrough */
+.ds-banner,.ds-launch {
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;
+  margin:14px 0;padding:12px 16px;border:1px solid var(--line);border-left:4px solid var(--plot0);border-radius:8px;
+  font-size:14px;line-height:1.5;background:var(--tint);text-decoration:none
+}
+.ds-banner strong,.ds-launch a{color:var(--navlink);font-weight:600}
+.ds-banner strong{font-size:17px}
+.ds-banner span{color:var(--ink)}
+.ds-banner:hover{border-color:var(--plot0)}
+.ds{font-size:15px;line-height:1.55;overflow-wrap:anywhere}
+.ds-top{margin-bottom:8px;color:var(--muted);font-size:14px}
+.ds h1 {font-size:clamp(28px,4vw,38px)}
+.ds h2 {font-size:clamp(21px,3vw,26px)}
+.ds-nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;margin:20px 0 24px}
+.ds-nav button{background:var(--surface);border:1px solid var(--line);padding:12px 2px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:600;color:var(--navlink);font-size:14px}
+.ds-nav span{font:600 12px "JetBrains Mono",monospace;color:var(--plot0)}
+.ds-nav button[aria-current]{background:var(--navy);border-color:var(--navy);color:white}
+.ds-nav button[aria-current] span{color:#f5d36a}
+.ds-nav button:hover,.ds-cell:hover{border-color:var(--plot0)}
+#ds-step:focus{outline:none}
+.ds-stage,.ds-box{display:grid;gap:14px;align-content:start}
+.ds-stage{margin-top:8px}
+.ds-box {border:1px solid var(--line);border-radius:13px;padding:20px;background:var(--bg)}
+.ds-box .ds-box{background:var(--surface);padding:15px}
+.ds-box h3{color:var(--navlink)}
+.ds-tint{background:var(--tint)}
+.ds p{margin:0}
+.ds-lead{color:var(--muted);font-size:16px;max-width:89ch}
+.ds-row,.ds-foot,.ds-running{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px 14px}
+.ds-foot,.ds-running{align-items:center;justify-content:space-between;margin:20px 0}
+.ds-foot .btn,.ds-row .btn{min-height:41px}
+.ds-top .ds-row{align-items:center}
+.ds-source,.ds-running{border-radius:10px;padding:16px;background:var(--ice)}
+.ds-source span:not(.ds-field span){font-size:14px;color:var(--muted);align-self:center}
+.ds-file{position:relative;overflow:hidden;cursor:pointer}
+.ds-file input{opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.ds-file:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.ds summary{font-weight:600;color:var(--navlink);cursor:pointer}
+.ds details[open]>*+*{margin-top:12px}
+.ds-paste{font-size:14px}
+.ds-paste textarea{width:100%;font:14px/1.5 "JetBrains Mono",monospace}
+.ds-grid,.ds-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ds-grid:empty{display:none}
+.ds-grid>.ds-box:only-child{grid-column:1/-1}
+.ds-form{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));align-items:end}
+.ds-form>div>b,.ds small{display:block}
+.ds-field{display:grid;gap:4px;max-width:100%}
+.ds-field>span{font-weight:600;font-size:13px;color:var(--muted)}
+.ds-row .ds-field{min-width:min(100%,190px)}
+.ds-field select,.ds-field input,.ds-paste textarea{border-radius:7px;border:1px solid var(--line);color:var(--ink);background:var(--bg);padding:8px 10px;min-height:41px;width:100%}
+.ds-field select{cursor:pointer}
+.ds-field :is(input,select):hover{border-color:var(--steel)}
+.ds-pair{display:flex;gap:12px;align-items:flex-start}
+.ds-pair>b{display:grid;place-items:center;border-radius:10px;width:38px;height:38px;flex-shrink:0;background:var(--navy);color:white;font:600 21px "JetBrains Mono",monospace}
+.ds-pair:last-child>b{background:#eac653;color:var(--navy)}
+.ds-sub,.ds small,.ds-column small{font-size:13px;color:var(--muted)}
+.ds-meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:9px}
+.ds-meters>div{padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.ds-meters strong{color:var(--navlink);font-size:18px;font-variant-numeric:tabular-nums}
+.ds-eq,.ds-note,.ds-caution{border-radius:0 8px 8px 0;background:var(--tint);padding:12px 15px;border-left:3px solid var(--plot0)}
+.ds-note>b{display:block;color:var(--navlink);margin-bottom:3px}
+.ds-eq{background:var(--codebg);border-color:var(--gold);white-space:pre-wrap;font:14px/1.8 "JetBrains Mono",monospace}
+.ds-caution{background:var(--redbg);border-color:var(--red)}
+.ds-column{display:grid;grid-template-columns:1fr 1.65fr minmax(185px,.7fr);gap:16px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:9px}
+.ds-selected{background:var(--tint);border-left:4px solid var(--plot0);padding-left:11px}
+.ds-column small{margin:4px 0}
+.ds-tag{display:inline-block;align-self:center;max-width:100%;width:fit-content;padding:4px 9px;border-radius:6px;font-size:13px;background:var(--ice);color:var(--navlink)}
+.ds-tick{display:flex;align-items:center;gap:8px;min-height:41px}
+.ds-tick input{accent-color:var(--plot0);width:18px;height:18px}
+.ds-rule{padding:10px 0;border-top:1px solid var(--line)}
+.ds-vector{display:grid;gap:9px;grid-template-columns:repeat(auto-fit,minmax(min(100%,133px),1fr))}
+.ds-cell{background:var(--surface);border:1px solid var(--line);border-radius:8px;text-align:left;padding:10px}
+.ds-cell[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--plot0);background:var(--tint);border-color:var(--plot0)}
+.ds-cell b{font:600 18px "JetBrains Mono",monospace;color:var(--navlink)}
+#ds-feedback{color:var(--navlink);font-weight:600}
+#ds-feedback:empty{display:none}
+.ds .mini tr.ds-hot td{background:color-mix(in srgb,var(--gold) 24%,var(--bg))}
+.ds .mini td{max-width:340px;overflow:hidden;text-overflow:ellipsis}
+.ds-graph{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:9px}
+.ds-graph svg,.ds-chart svg{display:block;width:100%;max-width:840px;margin:auto}
+.ds-graph text{text-anchor:middle;fill:var(--ink);font:600 11px "JetBrains Mono",monospace;pointer-events:none}
+.ds-graph g{cursor:pointer}
+.ds-graph g:hover rect{stroke:var(--plot0);stroke-width:3px}
+.ds-dot{display:inline-block;width:10px;height:10px;background:var(--plot0);border-radius:50%}
+.ds-neg{background:var(--plot1);margin-left:8px}
+.ds-running{position:sticky;top:80px;z-index:2;margin:0;border:1px solid var(--line)}
+@media(max-width:1000px){.ds-nav button{flex-direction:column;gap:4px;padding:8px 0}.ds-column{grid-template-columns:1fr 1fr}.ds-column>div:nth-child(2){grid-row:2;grid-column:1/-1}}
+@media(max-width:760px){
+  .ds-grid{grid-template-columns:1fr}.ds-nav{grid-template-columns:repeat(4,1fr);gap:4px;margin:14px 0 20px}
+  .ds-nav button{font-size:12px}.ds-nav span{font-size:11px}
+  .ds-box,.ds-column,.ds-source{padding:14px;gap:12px}
+  .ds-stage{gap:12px}
+  .ds-column{grid-template-columns:1fr}.ds-row .ds-field{width:100%}
+  .ds-field select,.ds-field input,.ds-paste textarea{font-size:16px}
+  .ds-graph svg{max-height:340px}
+  .ds-foot{gap:8px}.ds-foot .btn{padding:8px 9px;font-size:13px}
+  .ds-eq{font-size:13px;padding:10px}
+}
+#ds-prediction{display:grid;gap:14px}

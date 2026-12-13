@@ -104,6 +104,7 @@
       <p>Choose a dataset, write SQL and train models on the same rows. Each guided lab walks through your results.</p></div>
       <div><b>${checked()} / ${L.labs.length} guided labs complete</b>
       ${next ? `<a class="btn pri sm" href="#lab-${next.id}">${checked() ? "Continue" : "Start"} · ${esc(next.title)} →</a>` : ""}</div></div>
+      <a href="#build" class="ds-banner"><strong>From dataset to model →</strong><span>Open a CSV or use a sample. Choose inputs, calculate features and train a network layer by layer.</span></a>
       <div class="exp-spread exp-filter"><div class="row">${Object.entries(topics)
         .map(([k, name]) => `<button data-group="${k}" aria-pressed="${k === "all"}">${name}</button>`)
         .join("")}</div><input type="search" placeholder="Find a lab…" aria-label="Filter labs"></div>
@@ -191,6 +192,7 @@
       <h1>Learn data science by <em>experimenting.</em></h1>
       <p class="lede">Write SQL, test a hypothesis and train a neural network. Choose the variables and follow the math behind every result.</p>
       <div class="row"><a class="btn gold" href="#labs">Explore ${F.labs.length} labs →</a>
+      <a class="btn ghost" href="#build">Build from data</a>
       ${nl ? `<a class="btn ghost" href="#lesson-${nl.id}">${ld ? "Continue lessons" : "Start learning"}</a>` : ""}</div>
       <div class="herostats">${[
         [ld, lessons.length, "lessons", "lessons"],

@@ -13,7 +13,7 @@
     return step(
       "Define the prediction",
       `Each row represents one ${d.unit}. Predict **${s.target}** as a probability. Class 1 means “${d.event}”. Class 0 means it did not happen. We need one output because the two probabilities add to one.`,
-      `Inspect the data. Pick a moment when you would predict. A column recorded after that moment could leak the answer. Keep both outcomes and the ID out of the inputs.`,
+      `Inspect the data. Pick a moment when you would predict. Ask whether you could fill in each field if the outcome were still unknown. A column recorded after that moment could leak the answer. Keep both outcomes and the ID out of the inputs.`,
       `${d.name} · ${d.n} rows · seed ${d.seed}\n${sum(d.rows.map((r) => r[s.target]))} positives. The observed event rate for this whole dataset is ${pct(L.mean(d.rows.map((r) => r[s.target])))}.`,
       '[data-action="preview"]',
     );
@@ -196,7 +196,7 @@
       step(
         "Wire the hidden layers",
         "A dense layer connects every input to every neuron. Width is the number of units per hidden layer. Depth is the number of successive transformations. Hidden units learn combinations of inputs that help separate the classes.",
-        "Start with one hidden layer of four units. Add a second layer, then increase the width. Each extra connection must be estimated from the same training set. More capacity can fit noise.",
+        "Start with four units as a small trial. A first unit might respond to two measurements together. A second layer can combine several such responses. Add depth or width one at a time. If training improves and validation worsens, that extra capacity may be fitting noise.",
         `Layer widths · **${sizes.join(" → ")}**\nThe first layer maps ${sizes[0]} inputs to ${s.width} learned values. The last layer returns one probability.`,
         "depth",
         [

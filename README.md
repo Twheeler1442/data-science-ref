@@ -6,6 +6,25 @@ Learn data science by running experiments in your browser. Start with a SQL quer
 
 [![Interactive home page with a noise slider and fitted regression line](screenshots/desktop-home.webp)](https://twheeler1442.github.io/data-science-ref/)
 
+## Build a model from a dataset
+
+[Open the eight-step dataset walkthrough](https://twheeler1442.github.io/data-science-ref/#build) · [Go straight to the layer diagram](https://twheeler1442.github.io/data-science-ref/#layers)
+
+Start with **Fiber customers** and ask which accounts will leave in the next 90 days. Try the following experiment.
+
+1. In **Question**, decide what one row means, when you predict, and what answer you will eventually observe. Choose a random, grouped or chronological split to match how new rows will arrive.
+2. In **Inputs**, look for clues available at that moment. Read the reason to include each measurement. Inspect missing values, identifiers, future information and fields that copy the answer.
+3. In **Formulas**, add `cost_per_mbps`. Divide the monthly bill by download speed to compare what accounts pay for the same unit of service. Try a threshold for repeat tickets or a mean over earlier events.
+4. In **Matrix**, pick the new value. Follow one row from the original bill and speed through the ratio, filled values, variance and standardization. Try calculating it yourself. Explore how a category creates multiple input columns.
+5. In **Evidence**, compare validation loss with and without the ratio. Its two sources might already explain the same variation. The comparison holds other fields and training settings fixed.
+6. In **Layers**, trace one connection from the raw record to a neuron. Change the number of hidden layers, units and activation functions. Inspect products, biases, errors and derivatives for individual neurons.
+7. In **Training**, compare three architectures on the same rows and watch a weight change after a batch. Use validation error to choose how complex a model you need.
+8. In **Prediction**, change one value with the weights fixed and score the reserved test rows. Save `model_matrix.csv` and `predict.py` together and run `python3 predict.py` to reproduce the traced row’s forward pass. The export uses the original row and current weights.
+
+**Your own data** works in this walkthrough. Open or paste a de-identified CSV with a header, up to 1 MB, 3,000 records and 60 columns. Rows stay in the active browser tab and clear on reload. Set the target and mark which columns were known at prediction time. The app can flag suspicious names and exact target copies. You still need to check when each field was created. Aggregate any separate event log before import. The built-in samples include their own event tables.
+
+The builder fits preprocessing on training rows, supports up to 64 encoded inputs and 20 levels per categorical field, and trains dense networks with zero to four hidden layers. Choose a numeric target for regression or 2–12 classes for classification. The layer reference also explains when to consider convolutions, embeddings, recurrent layers and attention. Use fresh data to evaluate a model once you have tuned it against a test score.
+
 ## Follow a walkthrough
 
 Every lab has a **Walkthrough** with a question to investigate, a setting to change and a worked example tied to your current results. Use **All steps** to jump to a topic or **Hide** to explore on your own. Example buttons change the real lab controls. **Find control** takes you to a setting and **↑ Walkthrough** brings you back.
@@ -108,6 +127,9 @@ studio/sql.js         staged SQL problems and editor
 studio/query-worker.js isolated SQLite execution
 studio/models.js      model walkthroughs and custom predictions
 studio/network.js     backpropagation, optimization and training controls
+studio/pipeline.js    CSV parsing, splits, transformations and model evaluation
+studio/builder*.js    dataset, feature, layer and prediction walkthrough
+studio/builder.css    responsive dataset walkthrough styles
 studio/studio.css     responsive workspace, catalog and chart styling
 tests/                numerical, data, SQLite and browser checks
 cases.js              the 8 case studies and their tables
@@ -124,10 +146,10 @@ for teaching.
 
 ## Checks
 
-From the repository root, run the numerical and SQLite suite with Node.js 20 or later. It uses Node’s built-in test runner and the bundled SQLite engine.
+From the repository root, run the numerical and SQLite suite with Node.js 20 or later and Python 3. The export checks run the generated script with the Python standard library.
 
 ```bash
-node --test tests/studio.test.cjs
+node --test tests/*.test.cjs
 ```
 
 For the optional browser suite, start the HTTP server above and run these commands in a second terminal. Playwright is only a test dependency. Set `GUIDE_URL` for a different server or `CHROMIUM_PATH` for an existing browser binary.
@@ -137,6 +159,7 @@ npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node tests/browser.cjs
 node tests/walkthroughs.cjs
+node tests/dataset-browser.cjs
 ```
 
 ## License

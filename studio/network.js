@@ -32,12 +32,13 @@
   const zeros = (n) => Array(n).fill(0);
   const dotProduct = (a, b) => a.reduce((acc, v, i) => acc + v * b[i], 0);
   // One bias and an incoming weight vector per unit. The last weight is the
-  // bias, with a constant input of one. The output is a sigmoid with BCE.
-  function network(sizes, activation, seed) {
+  // bias, with a constant input of one. The original lab uses a sigmoid.
+  function network(sizes, activation, seed, output = "sigmoid") {
+    const hidden = (l) => Array.isArray(activation) ? activation[l] : activation;
     const random = F.rng(seed);
     const layers = sizes.slice(1).map((n, l) =>
       sequence(n, () => {
-        const scale = Math.sqrt((activation === "relu" ? 2 : 1) / sizes[l]);
+        const scale = Math.sqrt((hidden(l) === "relu" ? 2 : 1) / sizes[l]);
         return {
           w: [...sequence(sizes[l], () => F.gauss(random) * scale), 0],
           grad: zeros(sizes[l] + 1),
@@ -46,21 +47,26 @@
         };
       }),
     );
-    const [fn, derivative] = functions[activation];
     function forward(x) {
       const values = [x];
-      for (const layer of layers) {
-        const input = values.at(-1),
-          act = layer === layers.at(-1) ? sigmoid : fn;
-        values.push(layer.map((u) => act(dotProduct(input, u.w) + u.w.at(-1))));
-      }
+      layers.forEach((layer, l) => {
+        const input = values.at(-1);
+        const z = layer.map((u) => dotProduct(input, u.w) + u.w.at(-1));
+        if (l < layers.length - 1) values.push(z.map(functions[hidden(l)][0]));
+        else if (output === "softmax") {
+          const max = Math.max(...z);
+          const exp = z.map((v) => Math.exp(v - max));
+          const total = sum(exp);
+          values.push(exp.map((v) => v / total));
+        } else values.push(output === "linear" ? z : z.map(sigmoid));
+      });
       return values;
     }
     const predict = (x) => forward(x).at(-1)[0];
     function accumulate(x, y) {
       const a = forward(x);
-      // d(binary cross entropy)/d(output logit) = sigmoid(logit) - y.
-      let delta = [a.at(-1)[0] - y];
+      // Cross-entropy with matching output, or half squared error on a linear output.
+      let delta = a.at(-1).map((v, j) => v - (output === "softmax" ? +(j === y) : y));
       for (let l = layers.length - 1; l >= 0; l--) {
         const input = a[l],
           prev = zeros(input.length);
@@ -71,7 +77,7 @@
           }
           unit.grad[input.length] += delta[i];
         });
-        if (l) delta = prev.map((e, j) => e * derivative(input[j]));
+        if (l) delta = prev.map((e, j) => e * functions[hidden(l - 1)][1](input[j]));
       }
     }
     let t = 0,

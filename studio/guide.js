@@ -186,6 +186,11 @@
         refresh();
       }
     };
+    const links=document.createElement("div");
+    links.className="ds-launch";
+    links.innerHTML='<a href="#build">Choose and calculate inputs from a dataset →</a>' +
+      (["network-builder","neuron-step","neural-net"].includes(lab.id)?'<a href="#layers">Explore each layer →</a>':'');
+    guide.before(links);
     navigate(state.index);
     if (lab.guided) {
       c.updateGuide = refresh;
@@ -243,6 +248,29 @@
     prior_avg:
       "Earlier events provide historical context. Zero can also mean no history, so investigate a separate missing-history flag.",
   };
+  // Illustrative measurement plans for real tables. The generators simulate these fields directly.
+  L.inputSources = {
+    "months": "Count full months from service activation to the cutoff. A January 15 start gives 2 full months on April 1.",
+    "bill": "Read the recurring amount on the most recent invoice already issued. Separate recurring charges from one-time fees and refunds.",
+    "tickets": "Count distinct support ticket IDs opened in the 30 days before the cutoff. A conversation with 6 messages about 1 ticket still counts once.",
+    "speed": "Look up the plan effective at the cutoff. Convert all contracted download speeds to Mbps. A 1 Gbps plan supplies 1,000 Mbps.",
+    "sessions": "Count distinct visit IDs in a fixed lookback period. Pick the same period for minutes so you can calculate minutes per visit.",
+    "minutes": "Sum active seconds up to the cutoff and divide by 60. Two visits lasting 240 and 480 seconds give 12 minutes.",
+    "cart": "Find the latest basket snapshot before the decision. Sum item quantities. Adding 4 items and removing 1 leaves 3.",
+    "recency": "Subtract the previous order date from the cutoff date. March 4 to March 12 gives 8 days. Flag first-time shoppers separately.",
+    "shots": "Sum shots on goal over the previous 5 completed games and divide by 5. A total of 160 gives 32 shots per game.",
+    "save_pct": "Divide prior saves by prior shots faced, then multiply by 100. With 91 saves on 100 shots enter 91. Zero shots leaves this rate unknown.",
+    "rest": "Count complete off-days between games. A Monday game followed by a Thursday game leaves Tuesday and Wednesday, so rest is 2.",
+    "opp_xg": "Sum the opponent’s shot goal probabilities from prior games and divide by games played. A total of 14.5 expected goals over 5 games gives 2.9 per game.",
+    "sqft": "Use the finished living area from the listing available at the cutoff. Keep the area definition consistent and convert all measurements to square feet.",
+    "age": "Subtract construction year from listing year for an approximate age. A 2004 home listed in 2026 is about 22 years old.",
+    "distance": "Choose one downtown reference point. Calculate the same distance measure, such as straight-line miles, from each listing to that point.",
+    "beds": "Count bedrooms in the original listing using a consistent definition. Exclude any rooms created during later remodeling.",
+    "segment": "Read the customer group, acquisition channel, game location or neighborhood recorded before the decision.",
+    "variant": "Read the assignment log at the cutoff. Encode control as 0 and treatment as 1. Leave the field out if assignment occurs afterward.",
+    "prior_avg": "Filter the event history to period < 0, group by ID and average the values. For 3 observations of 12, 15 and 21, the mean is 16."
+  };
+  L.inputReasons = reasons;
   L.explainInputs =
     ({ s, d }) =>
     () => {
@@ -257,7 +285,7 @@
             ? "A random comparison. This column is generated independently. Apparent gains from including it may vanish on new rows."
             : reasons[k];
         return `<label><input type="checkbox" data-predictor="${k}" ${active ? "checked" : ""} ${active && s.features.length === 1 ? "disabled" : ""}>
-      <span><b>${F.esc(k)}</b> · ${F.esc(d.fields[k])}<small>${F.esc(why)}</small></span></label>`;
+      <span><b>${F.esc(k)}</b> · ${F.esc(d.fields[k])}<small>${F.esc(why)}</small>${L.inputSources[k]?`<small><b>Example source</b> · ${F.esc(L.inputSources[k])}</small>`:""}</span></label>`;
       })
       .join("")}</div>`;
     };
