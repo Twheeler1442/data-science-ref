@@ -237,5 +237,13 @@
   P.running='<div class="ds-running" hidden role="status"><span></span>'+button("stop","Stop")+"</div>";
   F.routes.build=view=>render(view,0);
   F.routes.layers=view=>render(view,5);
-  F.routes.scale=view=>render(view,3);
+  F.routes.scale=view=>{
+    render(view,3);
+    if(!F.zmScaleCompare)return;
+    const w=document.createElement("div");w.className="wrap";w.id="scale-compare";
+    w.innerHTML='<div class="panel"><h2>Compare every scaling method on one outlier</h2><p>Five incomes, one of them a top earner. Switch methods and drag the top income to see which methods keep the four typical incomes apart.</p><div id="zmbox"></div><p class="small"><a href="#lesson-b-scalers">Lesson: Nine ways to scale, one outlier</a> · <a href="#scaling-methods-compared">Reference: scaling methods compared</a></p></div>';
+    view.appendChild(w);F.zmScaleCompare(w.querySelector("#zmbox"));
+    const sync=()=>{w.hidden=active?.page!==3;};sync();
+    new MutationObserver(sync).observe(view.querySelector("#build-root"),{childList:true});
+  };
 }
