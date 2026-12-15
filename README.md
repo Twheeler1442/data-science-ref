@@ -4,9 +4,9 @@
 
 Two delivery vans each have 30 miles to cover. One driver has 5 stops and the other has 15. Would you give them the same arrival time?
 
-Data Field Guide teaches you to turn questions like this into calculations you can check. Read a row, decide which facts matter, and see how a different choice changes the answer. The guide runs in your browser, with **36 interactive labs**, **10 simulated datasets** and **119 lessons** in SQL, Python, Excel, statistics and machine learning.
+Data Field Guide teaches you to turn questions like this into calculations you can check. Read a row, decide which facts matter, and see how a different choice changes the answer. The guide runs in your browser, with **36 interactive labs**, **10 simulated datasets** and **131 lessons** in SQL, Python, Excel, statistics, machine learning and agentic AI.
 
-[Start from zero](https://twheeler1442.github.io/data-science-ref/#lesson-b-data-basics) · [Choose a question](https://twheeler1442.github.io/data-science-ref/#start) · [Bring a spreadsheet](https://twheeler1442.github.io/data-science-ref/#build) · [Find a lab](LABS.md) · [Browse the reference](https://twheeler1442.github.io/data-science-ref/#learn)
+[Start from zero](https://twheeler1442.github.io/data-science-ref/#lesson-b-data-basics) · [Choose a question](https://twheeler1442.github.io/data-science-ref/#start) · [Bring a spreadsheet](https://twheeler1442.github.io/data-science-ref/#build) · [Learn agentic AI](https://twheeler1442.github.io/data-science-ref/#agents) · [Find a lab](LABS.md) · [Browse the reference](https://twheeler1442.github.io/data-science-ref/#learn)
 
 ## Follow one delivery through a neural network
 
@@ -32,6 +32,22 @@ The extra column might help, or the model might already get everything it needs 
 | Capstone | Predicting college athletes: target, snapshot, relative age, the race decision, metrics and model order |
 
 Wrong multiple-choice answers explain why that choice is wrong, and number questions give a hint after each miss. Each module ends with an "explain it in your own words" question. In a Claude session, Claude grades your answer against a checklist and asks a follow-up question. Anywhere else, you check your answer against the checklist yourself. Questions you miss come back in [Practice](https://twheeler1442.github.io/data-science-ref/#review-missed) the next day.
+
+## Agentic AI
+
+[Part VI of the reference](https://twheeler1442.github.io/data-science-ref/#agents) and a 12-lesson track cover agents from the first tool call to a swarm:
+
+| Topic | What it covers |
+|---|---|
+| What an agent is | Workflows vs agents, the parts of every agent, the agent loop, why errors compound |
+| Patterns and types | Prompt chaining, routing, parallelization, orchestrator-workers, evaluator-optimizer; agents by job, autonomy and trigger |
+| Tools and standards | Tool design, MCP, A2A, Agent Skills and AGENTS.md, and how they fit together |
+| Memory and context | Compaction, notes, subagents, checkpoints and durable state |
+| Multi-agent systems | Supervisor, hierarchical, swarm, pipeline, fan-out and group chat designs, and how to build a swarm step by step |
+| Frameworks and hosting | Claude Agent SDK, OpenAI Agents SDK, Google ADK, LangGraph, CrewAI, Microsoft Agent Framework; your own containers vs managed platforms |
+| Building, testing, securing | A ten-step setup with a minimal agent loop, pass@k vs pass^k, trajectory checks, tracing, the OWASP agentic risks and least agency |
+
+Product names, versions and prices were checked in December 2026 and are dated in the guide, because agent tooling changes every few months.
 
 ## Choose a starting point
 

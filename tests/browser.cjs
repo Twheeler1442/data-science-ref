@@ -45,7 +45,7 @@ async function main() {
       ...labs.flatMap(({ blurb, intro }) => [blurb, intro]),
       ...(await page.evaluate(() => FG.cases.map((c) => c.blurb))),
     ];
-    for (const part of ["shortcuts", "sql", "python", "excel", "ml"]) {
+    for (const part of ["shortcuts", "sql", "python", "excel", "ml", "agents"]) {
       await goto(part);
       const cards = page.locator(".seclist a");
       const summaries = await cards.locator(".section-summary").allTextContents();
@@ -54,7 +54,7 @@ async function main() {
       descriptions.push(...summaries);
     }
     const lessons = await page.evaluate(() => FG.lessons.map(({ id, track, blurb }) => ({ id, track, blurb })));
-    assert.equal(lessons.length, 119);
+    assert.equal(lessons.length, 131);
     descriptions.push(...lessons.map((lesson) => lesson.blurb));
     await goto("lessons");
     for (const width of [390, 1366]) {

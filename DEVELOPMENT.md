@@ -18,7 +18,7 @@ Open [the local guide](http://127.0.0.1:8000/). Serving the folder over HTTP let
 |---|---|
 | Navigation, search or a new route | `index.html` loads scripts in order. `app.js` matches URL fragments, builds the search index and stores progress. `app.css` contains the shared layout. |
 | A reference section or quiz answer | `data/content.json` holds the reference and `data/quiz.json` holds the question bank. Keep section IDs stable so existing links still work. |
-| A guided lesson | `engine.js` displays each step. `lessons.js` assembles the curriculum from the subject files, including the four SQL files. The Zero to Model track lives in `lessons-basics.js`, with its math in `FG.ZM` so tests can check every quoted number. |
+| A guided lesson | `engine.js` displays each step. `lessons.js` assembles the curriculum from the subject files, including the four SQL files. The Zero to Model track lives in `lessons-basics.js`, with its math in `FG.ZM` so tests can check every quoted number. The Agentic AI track lives in `lessons-agents.js`, with its arithmetic in `FG.AG`; its reference text is Part VI (`agents`) of `data/content.json`. |
 | The home page or lab catalog | `studio/catalog.js` draws the home experiment and filters the lab cards. `studio/start.js` connects questions to methods and datasets. |
 | A simulated table | `studio/core.js` defines the columns, units, outcome rules and earlier events. `studio/coach.js` turns raw columns into editable inputs. |
 | A lab introduction | Edit the lab’s `blurb` for its catalog card and `intro` for the first instruction on the lab page. The quick simulations live in `labs.js`. The other labs live in `studio/statistics.js`, `studio/sql.js`, `studio/models.js` and `studio/network.js`. |
@@ -58,6 +58,7 @@ node tests/coach-browser.cjs
 node tests/walkthroughs.cjs
 node tests/dataset-browser.cjs
 node tests/basics-browser.cjs
+node tests/agents-browser.cjs
 ```
 
 Set `GUIDE_URL` to test a different server or `CHROMIUM_PATH` to use an existing Chromium executable.
@@ -66,9 +67,10 @@ Set `GUIDE_URL` to test a different server or `CHROMIUM_PATH` to use an existing
 - **Coach** follows a calculated feature through the network, edits the source values and checks the beginner steps on a phone-sized screen.
 - **Walkthroughs** exercises the detailed examples, including the controls they change.
 - **Dataset** covers pasted data, file import, transformations, network diagrams and downloaded predictions.
+- **Agents** opens every Agentic AI step, then checks the topology switcher, the agent-loop stepper, the reference part, the quiz topic and phone-width layout.
 - **Basics** opens every Zero to Model step, then checks per-choice feedback, hints, both kinds of free-text grading, the review queue, the scaling comparison and phone-width layout.
 
-`tests/basics.test.cjs` recomputes every number the Zero to Model track quotes and checks it against the lesson text and the reference table.
+`tests/agents.test.cjs` checks the Agentic AI arithmetic, links and dated facts. `tests/basics.test.cjs` recomputes every number the Zero to Model track quotes and checks it against the lesson text and the reference table.
 
 ## Check the published guide
 
