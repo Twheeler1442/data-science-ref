@@ -436,8 +436,9 @@ const L = [
   ] },
 ];
 FG.lessons = L;
-const TRACKS = [["basics", "Zero to Model"], ["sql", "SQL"], ["python", "Python"], ["excel", "Excel"], ["stats", "Statistics"], ["ml", "Machine learning"]];
+const TRACKS = [["basics", "Zero to Model"], ["sql", "SQL"], ["python", "Python"], ["excel", "Excel"], ["stats", "Statistics"], ["ml", "Machine learning"], ["agents", "Agentic AI"]];
 const trackIntroductions = {
+  agents: "Learn what makes something an agent, the five workflow patterns, tools and the MCP and A2A standards, memory, multi-agent systems and swarms, frameworks and hosting, then how to test and secure what you build.",
   basics: "Start here if you have no background. Go from what a row and a column are to training a small neural network by hand and judging whether to trust it. Every step says what to do, why, and why not the obvious alternative.",
   sql: "Begin with a question about a table. Predict the rows a query will return, then write the clause that produces them.",
   python: "Follow a value through a few lines of Python before tackling a whole column of data in pandas.",
@@ -470,7 +471,7 @@ FG.renderLessons = (el) => {
   const st = FG.S(); let tr = st.ltrack || "basics";
   const draw = () => {
     const ls = L.filter((l) => l.track === tr); const done = L.filter((l) => FG.lessonDone(l.id)).length; const tdone = ls.filter((l) => FG.lessonDone(l.id)).length;
-    el.innerHTML = '<div class="wrap"><div class="labhead"><div><h1>Lessons</h1><p>' + esc(trackIntroductions[tr]) + " You’ve finished " + done + " of " + L.length + ' lessons across all six tracks.</p></div></div><div class="ltabs">' + segH("ltr", TRACKS.map(([t, nm]) => [t, nm + ' <span class="muted">' + L.filter((l) => l.track === t).length + "</span>"]), tr) + '</div><div class="lprog mt-' + tr + '"><div><b>' + trackName(tr) + "</b> · " + tdone + " of " + ls.length + ' done</div><div class="bar"><i style="width:' + (ls.length ? (100 * tdone) / ls.length : 0) + '%"></i></div></div>' +
+    el.innerHTML = '<div class="wrap"><div class="labhead"><div><h1>Lessons</h1><p>' + esc(trackIntroductions[tr]) + " You’ve finished " + done + " of " + L.length + ' lessons across all seven tracks.</p></div></div><div class="ltabs">' + segH("ltr", TRACKS.map(([t, nm]) => [t, nm + ' <span class="muted">' + L.filter((l) => l.track === t).length + "</span>"]), tr) + '</div><div class="lprog mt-' + tr + '"><div><b>' + trackName(tr) + "</b> · " + tdone + " of " + ls.length + ' done</div><div class="bar"><i style="width:' + (ls.length ? (100 * tdone) / ls.length : 0) + '%"></i></div></div>' +
       LEVELS.map(([lv, ln]) => { const g = ls.filter((l) => l.lvl === lv); if (!g.length) return ""; return '<h2 class="lvlh">' + ln + ' <span class="muted small">' + g.filter((l) => FG.lessonDone(l.id)).length + "/" + g.length + '</span></h2><div class="llist">' + g.map((l) => { const r = lrec(l.id); const n = ls.indexOf(l) + 1; const kinds = [...new Set(l.steps.map((s) => s.t))]; return '<a class="lrow mt-' + l.track + (r?.done ? " done" : r ? " started" : "") + '" href="#lesson-' + l.id + '"><span class="lnum">' + n + '</span><span class="lmain"><b>' + esc(l.title) + '</b><span class="lesson-summary">' + esc(l.blurb) + '</span><span class="small muted">' + l.steps.length + " steps · " + l.min + " min" + (kinds.includes("sql") ? " · live SQL" : "") + (kinds.includes("fill") ? " · code" : "") + '</span></span><span class="lstat small">' + (r?.done ? Math.round((r.score || 0) * 100) + "%" : r ? "step " + (r.step + 1) : "") + "</span></a>"; }).join("") + "</div>"; }).join("") + "</div>";
     bindSeg(el, "ltr", (v) => { tr = v; st.ltrack = v; FG.save(); draw(); });
   };

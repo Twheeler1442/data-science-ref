@@ -576,3 +576,6 @@ body.has-ai .ai-only{display:inline-flex!important}
 .zm-scale .seg{flex-wrap:wrap}
 .zm-strip{height:150px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 .zm-note{font-size:14.5px}
+.mt-agents{--lc:#3f6b8f}
+:root[data-theme=dark] .mt-agents{--lc:#8fb6d6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .mt-agents{--lc:#8fb6d6}}
