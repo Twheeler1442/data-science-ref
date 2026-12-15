@@ -4,9 +4,9 @@
 
 Two delivery vans each have 30 miles to cover. One driver has 5 stops and the other has 15. Would you give them the same arrival time?
 
-Data Field Guide teaches you to turn questions like this into calculations you can check. Read a row, decide which facts matter, and see how a different choice changes the answer. The guide runs in your browser, with **36 interactive labs**, **10 simulated datasets** and **101 lessons** in SQL, Python, Excel, statistics and machine learning.
+Data Field Guide teaches you to turn questions like this into calculations you can check. Read a row, decide which facts matter, and see how a different choice changes the answer. The guide runs in your browser, with **36 interactive labs**, **10 simulated datasets** and **119 lessons** in SQL, Python, Excel, statistics and machine learning.
 
-[Choose a question](https://twheeler1442.github.io/data-science-ref/#start) · [Bring a spreadsheet](https://twheeler1442.github.io/data-science-ref/#build) · [Find a lab](LABS.md) · [Browse the reference](https://twheeler1442.github.io/data-science-ref/#learn)
+[Start from zero](https://twheeler1442.github.io/data-science-ref/#lesson-b-data-basics) · [Choose a question](https://twheeler1442.github.io/data-science-ref/#start) · [Bring a spreadsheet](https://twheeler1442.github.io/data-science-ref/#build) · [Find a lab](LABS.md) · [Browse the reference](https://twheeler1442.github.io/data-science-ref/#learn)
 
 ## Follow one delivery through a neural network
 
@@ -17,6 +17,21 @@ Data Field Guide teaches you to turn questions like this into calculations you c
 5. Select **Train one epoch** to let the network learn from each training row once. In **Try my numbers**, enter 30 miles and 5 stops. Select **Use my numbers**, then repeat with 15 stops. Which prediction changed, and by how much?
 
 The extra column might help, or the model might already get everything it needs from miles and stops. The [dataset builder](https://twheeler1442.github.io/data-science-ref/#build) lets you compare the same validation rows with and without a calculated input in **Evidence**.
+
+## New to all of this? Start with Zero to Model
+
+[Zero to Model](https://twheeler1442.github.io/data-science-ref/#lessons) is an 18-lesson track for someone with no background. It starts with what a row and a column are and ends with you training a small neural network by hand and deciding whether to trust it. Every step says what to do, why, and why not the obvious alternative.
+
+| Module | What you work through |
+|---|---|
+| Describing data | Mean vs median on an income column with one millionaire, variance and standard deviation built step by step, skew, IQR, z-scores |
+| Preparing features | Turning categories and blanks into numbers, why a constant column can't help, leakage, finding where a trend bends |
+| Scaling | Nine scaling methods on the same five incomes, which models need scaling, and fitting the scaler on training rows only |
+| A network by hand | Every number in a forward pass, backward pass and weight update for one student, then 2,000 epochs of training |
+| Judging a model | What the known answers are for, the confusion matrix, overfitting as a gap, precision vs recall by job |
+| Capstone | Predicting college athletes: target, snapshot, relative age, the race decision, metrics and model order |
+
+Wrong multiple-choice answers explain why that choice is wrong, and number questions give a hint after each miss. Each module ends with an "explain it in your own words" question. In a Claude session, Claude grades your answer against a checklist and asks a follow-up question. Anywhere else, you check your answer against the checklist yourself. Questions you miss come back in [Practice](https://twheeler1442.github.io/data-science-ref/#review-missed) the next day.
 
 ## Choose a starting point
 

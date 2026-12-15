@@ -18,7 +18,7 @@ Open [the local guide](http://127.0.0.1:8000/). Serving the folder over HTTP let
 |---|---|
 | Navigation, search or a new route | `index.html` loads scripts in order. `app.js` matches URL fragments, builds the search index and stores progress. `app.css` contains the shared layout. |
 | A reference section or quiz answer | `data/content.json` holds the reference and `data/quiz.json` holds the question bank. Keep section IDs stable so existing links still work. |
-| A guided lesson | `engine.js` displays each step. `lessons.js` assembles the curriculum from the subject files, including the four SQL files. |
+| A guided lesson | `engine.js` displays each step. `lessons.js` assembles the curriculum from the subject files, including the four SQL files. The Zero to Model track lives in `lessons-basics.js`, with its math in `FG.ZM` so tests can check every quoted number. |
 | The home page or lab catalog | `studio/catalog.js` draws the home experiment and filters the lab cards. `studio/start.js` connects questions to methods and datasets. |
 | A simulated table | `studio/core.js` defines the columns, units, outcome rules and earlier events. `studio/coach.js` turns raw columns into editable inputs. |
 | A lab introduction | Edit the lab’s `blurb` for its catalog card and `intro` for the first instruction on the lab page. The quick simulations live in `labs.js`. The other labs live in `studio/statistics.js`, `studio/sql.js`, `studio/models.js` and `studio/network.js`. |
@@ -27,6 +27,18 @@ Open [the local guide](http://127.0.0.1:8000/). Serving the folder over HTTP let
 | A chart, setting or saved comparison | `studio/charts.js` draws SVG plots. `studio/workspace.js` creates the controls, exports records and compares runs. |
 | An imported table or network diagram | `studio/pipeline.js` parses input and fits transformations. `studio/builder.js` manages the eight stages. `studio/builder-data.js` and `studio/builder-layers.js` display the calculations. |
 | Cases, practice or interview questions | `cases.js` owns the case tables. `practice.js` runs the coding exercises and review decks. `interview.js` holds interview prompts and scoring rubrics. |
+
+## Lesson step types
+
+Each step in a lesson's `steps` array has a type `t`:
+
+- `info` and `task`: explanation and hands-on visuals.
+- `mc`: multiple choice. Optional `whyNot` is an array aligned with `choices` (use `null` for the right answer) that explains each wrong choice. Optional `hints` is a two-item array: the first wrong answer shows hint 1 and allows a second try.
+- `num`: a number with tolerance `tol`. Optional `hints` shows one hint per wrong try.
+- `fill`, `order`, `triage`, `sql`: as before.
+- `explain`: a free-text answer with `q`, `rubric` (the points a full answer covers), `traps` (common misconceptions), `model` (a model answer) and optional `hints`. When `FG.sample` is available, Claude grades the answer against the rubric and holds back the model answer until a second try. Otherwise, the learner checks their answer against the rubric and rates it.
+
+A gradable step missed on the first try joins the review queue in `FG.S().lreview`. It comes back at `#review-missed` after 1 day, then 3, 7, 16 and 35 days as the learner gets it right. Background on why the track was structured this way is in [the coverage audit](docs/zero-to-model-audit.md).
 
 ## Check a change
 
@@ -45,6 +57,7 @@ node tests/browser.cjs
 node tests/coach-browser.cjs
 node tests/walkthroughs.cjs
 node tests/dataset-browser.cjs
+node tests/basics-browser.cjs
 ```
 
 Set `GUIDE_URL` to test a different server or `CHROMIUM_PATH` to use an existing Chromium executable.
@@ -53,6 +66,9 @@ Set `GUIDE_URL` to test a different server or `CHROMIUM_PATH` to use an existing
 - **Coach** follows a calculated feature through the network, edits the source values and checks the beginner steps on a phone-sized screen.
 - **Walkthroughs** exercises the detailed examples, including the controls they change.
 - **Dataset** covers pasted data, file import, transformations, network diagrams and downloaded predictions.
+- **Basics** opens every Zero to Model step, then checks per-choice feedback, hints, both kinds of free-text grading, the review queue, the scaling comparison and phone-width layout.
+
+`tests/basics.test.cjs` recomputes every number the Zero to Model track quotes and checks it against the lesson text and the reference table.
 
 ## Check the published guide
 

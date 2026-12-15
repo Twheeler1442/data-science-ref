@@ -54,7 +54,7 @@ async function main() {
       descriptions.push(...summaries);
     }
     const lessons = await page.evaluate(() => FG.lessons.map(({ id, track, blurb }) => ({ id, track, blurb })));
-    assert.equal(lessons.length, 101);
+    assert.equal(lessons.length, 119);
     descriptions.push(...lessons.map((lesson) => lesson.blurb));
     await goto("lessons");
     for (const width of [390, 1366]) {
