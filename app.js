@@ -13,7 +13,7 @@ Object.assign(FG, { $, $$, esc, md, plain });
 const view = $("#view");
 const PART_META = {
   shortcuts: { short: "Shortcuts", tag: "I" }, sql: { short: "SQL", tag: "II" }, python: { short: "Python", tag: "III" },
-  excel: { short: "Excel", tag: "IV" }, ml: { short: "Machine learning", tag: "V" },
+  excel: { short: "Excel", tag: "IV" }, ml: { short: "Machine learning", tag: "V" }, agents: { short: "Agentic AI", tag: "VI" },
 };
 FG.PART_META = PART_META;
 
