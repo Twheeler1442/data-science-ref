@@ -117,7 +117,7 @@ FG.playSteps = (el, spec) => {
   let i = Math.min(rec.step || 0, spec.steps.length - 1);
   const ctx = { shared: {} };
   const save = (extra) => { st[spec.store][spec.id] = Object.assign(rec, { step: i }, extra || {}); FG.save(); };
-  const GR = ["mc", "num", "order", "triage", "sql", "fill"];
+  const GR = ["mc", "num", "order", "triage", "sql", "fill", "explain"];
   const gradable = spec.steps.filter((s) => GR.includes(s.t)).length;
   const show = () => {
     const s = spec.steps[i]; let resolved = ![...GR, "task"].includes(s.t) || !!rec.first[i + "r"];
@@ -125,19 +125,29 @@ FG.playSteps = (el, spec) => {
     el.innerHTML = '<div class="player"><div class="ptop"><a class="pback" href="' + spec.back + '">' + esc(spec.backLabel || "Back") + '</a><span class="pkick">' + esc(spec.kicker) + '</span></div>' + (labLinks ? '<div class="row">' + labLinks + '</div>' : '') + '<h1 class="ptitle">' + esc(spec.title) + '</h1><div class="segs">' + spec.steps.map((_, k) => '<i class="' + (k < i ? "done" : k === i ? "cur" : "") + '"></i>').join("") + '</div><div class="pstep">' + (s.h ? "<h2>" + md(s.h) + "</h2>" : "") + '<div class="pbody">' + [].concat(s.body || []).map((t) => "<p>" + md(t) + "</p>").join("") + "</div>" + (s.viz ? '<div class="pviz' + (s.vizTall ? " tall" : "") + (s.vizFree ? " free" : "") + '" id="pviz"></div>' : "") + (s.html ? '<div class="phtml">' + (typeof s.html === "function" ? s.html() : s.html) + "</div>" : "") + (s.q ? '<p class="pq">' + md(s.q) + "</p>" : "") + '<div id="pint"></div><div id="pfb"></div></div><div class="pnav"><button class="btn" id="pprev"' + (i === 0 ? " disabled" : "") + '>Back</button><button class="btn sm ai-only" id="pask">Ask Claude</button><button class="btn pri" id="pnext"' + (resolved ? "" : " disabled") + ">" + (i === spec.steps.length - 1 ? "Finish" : "Continue") + "</button></div></div>";
     const fb = $("#pfb", el), it = $("#pint", el), nextB = $("#pnext", el);
     const resolve = (ok, why, first) => {
-      if (!(i + "r" in rec.first)) { rec.first[i + "r"] = 1; rec.first[i] = (first ?? ok) ? 1 : 0; }
+      if (!(i + "r" in rec.first)) { rec.first[i + "r"] = 1; rec.first[i] = (first ?? ok) ? 1 : 0; if (spec.store === "lessons" && !rec.first[i] && GR.includes(s.t)) FG.reviewAdd(spec.id, i); if (spec.onResult) spec.onResult(i, !!rec.first[i]); }
       resolved = true; nextB.disabled = false;
       fb.innerHTML = '<div class="pfb ' + (ok ? "ok" : "bad") + '"><b>' + (ok ? (s.yes || "Right.") : (s.no || "Not quite.")) + "</b> " + md(why || "") + "</div>";
       save(); nextB.focus({ preventScroll: true }); const rb = nextB.getBoundingClientRect(); if (rb.bottom > window.innerHeight - 80) nextB.scrollIntoView({ block: "nearest", behavior: "smooth" });
     };
     if (vizFn) { try { vizFn($("#pviz", el), { ctx, done: (msg) => { if (!resolved || s.t === "task") resolve(true, msg || s.why); }, note: (m) => (fb.innerHTML = m ? '<div class="pfb info">' + md(m) + "</div>" : "") }); } catch (e) { console.error(e); $("#pviz", el).innerHTML = '<div class="msg bad">Visual failed: ' + esc(e.message) + "</div>"; } }
     if (s.t === "mc") {
-      it.innerHTML = '<div class="opts">' + s.choices.map((c, k) => '<button class="opt" data-k="' + k + '"><span class="ol">' + "ABCDEF"[k] + "</span><span>" + md(c) + "</span></button>").join("") + "</div>";
-      it.addEventListener("click", (e) => { const b = e.target.closest(".opt"); if (!b || b.disabled) return; const k = +b.dataset.k; $$(".opt", it).forEach((o) => { o.disabled = true; if (+o.dataset.k === s.a) o.classList.add("right"); }); if (k !== s.a) b.classList.add("wrong"); resolve(k === s.a, s.why); });
+      // Optional: whyNot (one explanation per choice) and hints (a two-step ladder that also allows a second try).
+      let tries = 0, hi = 0;
+      it.innerHTML = '<div class="opts">' + s.choices.map((c, k) => '<button class="opt" data-k="' + k + '"><span class="ol">' + "ABCDEF"[k] + "</span><span>" + md(c) + "</span></button>").join("") + "</div>" + (s.hints ? '<div class="row"><button class="btn sm" type="button" id="phint">Hint</button></div>' : "");
+      const hintBtn = $("#phint", el);
+      const nextHint = () => { if (!s.hints || hi >= s.hints.length) return ""; const h = s.hints[hi++]; if (hintBtn && hi >= s.hints.length) hintBtn.disabled = true; return '<span class="phint"><b>Hint ' + hi + ".</b> " + md(h) + "</span>"; };
+      if (hintBtn) hintBtn.addEventListener("click", () => { const h = nextHint(); if (h) fb.innerHTML = '<div class="pfb info">' + h + "</div>"; });
+      it.addEventListener("click", (e) => {
+        const b = e.target.closest(".opt"); if (!b || b.disabled || resolved) return; const k = +b.dataset.k; tries++;
+        const wn = s.whyNot && s.whyNot[k] ? "**Why not that one:** " + s.whyNot[k] + " " : "";
+        if (k !== s.a && s.hints && tries < 2) { b.disabled = true; b.classList.add("wrong"); if (!(i + "r" in rec.first)) rec.first[i] = 0; fb.innerHTML = '<div class="pfb bad"><b>Not quite.</b> ' + md(wn) + nextHint() + " Try once more.</div>"; return; }
+        $$(".opt", it).forEach((o) => { o.disabled = true; if (+o.dataset.k === s.a) o.classList.add("right"); }); if (k !== s.a) b.classList.add("wrong"); resolve(k === s.a, (k === s.a ? "" : wn) + (s.why || ""), k === s.a && tries === 1);
+      });
     } else if (s.t === "num") {
       it.innerHTML = '<form class="numq" id="nf"><input type="text" inputmode="decimal" id="na" placeholder="Your answer" autocomplete="off">' + (s.suffix ? '<span class="muted">' + esc(s.suffix) + "</span>" : "") + '<button class="btn pri sm" type="submit">Check</button><button class="btn sm" type="button" id="nshow">Show answer</button></form>';
       let tries = 0;
-      $("#nf", el).addEventListener("submit", (e) => { e.preventDefault(); const v = parseFloat($("#na", el).value.replace(/[,%$]/g, "")); if (!Number.isFinite(v)) return; tries++; const ok = Math.abs(v - s.ans) <= (s.tol ?? 0.01 * Math.abs(s.ans || 1)); if (ok || tries >= 3) resolve(ok, (ok ? "" : "The answer is " + FG.fmt(s.ans, 3) + (s.suffix ? " " + s.suffix : "") + ". ") + s.why, ok && tries === 1); else { if (!(i + "r" in rec.first)) rec.first[i] = 0; fb.innerHTML = '<div class="pfb bad">Not yet. Try again (' + (3 - tries) + " left)." + (s.hint ? " Hint: " + md(s.hint) : "") + "</div>"; } });
+      $("#nf", el).addEventListener("submit", (e) => { e.preventDefault(); const v = parseFloat($("#na", el).value.replace(/[,%$\s]/g, "").replace(/[\u2212\u2013]/g, "-")); if (!Number.isFinite(v)) return; tries++; const ok = Math.abs(v - s.ans) <= (s.tol ?? 0.01 * Math.abs(s.ans || 1)); if (ok || tries >= 3) resolve(ok, (ok ? "" : "The answer is " + FG.fmt(s.ans, 3) + (s.suffix ? " " + s.suffix : "") + ". ") + s.why, ok && tries === 1); else { if (!(i + "r" in rec.first)) rec.first[i] = 0; fb.innerHTML = '<div class="pfb bad">Not yet. Try again (' + (3 - tries) + " left)." + (s.hints && s.hints[tries - 1] ? ' <span class="phint"><b>Hint ' + tries + ".</b> " + md(s.hints[tries - 1]) + "</span>" : s.hint ? " Hint: " + md(s.hint) : "") + "</div>"; } });
       $("#nshow", el).addEventListener("click", () => { $("#na", el).value = s.ans; resolve(false, "The answer is " + FG.fmt(s.ans, 3) + (s.suffix ? " " + s.suffix : "") + ". " + s.why); });
     } else if (s.t === "order") {
       const pool = s.items.map((_, k) => k).sort(() => Math.random() - 0.5); const placed = [];
@@ -177,6 +187,39 @@ FG.playSteps = (el, spec) => {
       $("#fchk", el).addEventListener("click", () => { if (sels.some((x) => x.value === "")) { fb.innerHTML = '<div class="pfb info">Fill every blank first.</div>'; return; } tries++; let all = true; sels.forEach((x) => { const ok = +x.value === blanks[+x.dataset.k]; x.classList.toggle("ok", ok); x.classList.toggle("bad", !ok); if (!ok) all = false; }); if (all || tries >= 3) { reveal(); resolve(all, (all ? "" : "Correct answer filled in. ") + (s.why || ""), all && tries === 1); } else { if (!(i + "r" in rec.first)) rec.first[i] = 0; fb.innerHTML = '<div class="pfb bad">Red blanks are wrong. ' + (3 - tries) + " tries left." + (s.hint ? " Hint: " + md(s.hint) : "") + "</div>"; } });
       $("#fshow", el).addEventListener("click", () => { reveal(); if (!resolved) resolve(false, s.why || ""); });
       if (resolved) reveal();
+    } else if (s.t === "explain") {
+      // Free-text answer. With Claude available it is graded against s.rubric and s.traps; otherwise the learner checks it against the rubric.
+      const key = spec.id + ":" + i; FG.explainDrafts = FG.explainDrafts || {};
+      let tries = 0, hi = 0;
+      it.innerHTML = '<div class="explain"><textarea class="ivans exans" id="exa" aria-label="Your answer" placeholder="Write your answer in your own words. A few sentences is enough.">' + esc(FG.explainDrafts[key] || "") + '</textarea><div class="row"><button class="btn pri sm" type="button" id="exchk">' + (FG.sample ? "Check my answer" : "Compare with the checklist") + "</button>" + (s.hints ? '<button class="btn sm" type="button" id="exhint">Hint</button>' : "") + '<button class="btn sm" type="button" id="exshow">Show model answer</button></div><div id="exout"></div></div>';
+      const ta = $("#exa", el), out = $("#exout", el);
+      ta.addEventListener("input", () => (FG.explainDrafts[key] = ta.value));
+      const modelHTML = () => '<div class="why exmodel"><b>Model answer.</b> ' + md(s.model) + "</div>";
+      const finish = (rating) => {
+        const stx = FG.S(); stx.explain = stx.explain || {}; stx.explain[key] = { r: rating, ts: Date.now() }; FG.save();
+        $("#exchk", el).disabled = true; ta.readOnly = true;
+        out.insertAdjacentHTML("beforeend", modelHTML());
+        resolve(rating === 2, rating === 2 ? s.why || "You covered every point." : (rating === 1 ? "Partly there. " : "") + "Compare your answer with the model answer below, then read it once more in your own words. " + (s.why || ""), rating === 2 && tries === 1);
+      };
+      const checklist = () => {
+        out.innerHTML = '<div class="why"><b>Check your answer against each point.</b><ul class="exlist">' + s.rubric.map((r, k) => '<li><label><input type="checkbox" data-k="' + k + '"> ' + md(r) + "</label></li>").join("") + "</ul>" + (s.traps && s.traps.length ? '<p class="small"><b>Common mistakes:</b> ' + s.traps.map(md).join(" · ") + "</p>" : "") + '<p class="small muted">How did you do?</p><div class="grade"><button class="g0" type="button" data-r="0">Missed</button><button class="g1" type="button" data-r="1">Partial</button><button class="g2" type="button" data-r="2">Nailed it</button></div></div>';
+        $(".grade", out).addEventListener("click", (e) => { const b = e.target.closest("[data-r]"); if (!b || resolved) return; $$(".grade button", out).forEach((x) => (x.disabled = true)); finish(+b.dataset.r); });
+      };
+      const grade = async (ans) => {
+        out.innerHTML = '<div class="why" id="exg">Checking your answer…</div>';
+        const prompt = "You are a patient tutor checking a beginner's written answer in a data science course. Be warm, direct and specific. Use plain language and short sentences. Do not use em dashes. No hollow praise. Stay under 150 words.\n\nQuestion: " + s.q + "\nA complete answer covers these points:\n- " + s.rubric.join("\n- ") + (s.traps && s.traps.length ? "\nCommon misconceptions to watch for:\n- " + s.traps.join("\n- ") : "") + "\n\n" + (tries < 2 ? "This is the learner's first try. Do NOT give away the full answer or the missing points directly. Point toward them." : "This is the learner's second try. You may now explain any point they still miss.") + "\n\nLearner's answer:\n<<<\n" + ans.slice(0, 3000) + "\n>>>\n\nReply in exactly this format:\nVerdict: nailed, partial or missed (one word)\nWhat you got right: (one or two short bullets, or 'Not yet')\nWhat's missing: (one or two short bullets, or 'Nothing')\nWatch out: (only if they hold one of the misconceptions; name it kindly)\nThink about this: (one question that points toward the gap)";
+        try {
+          const r = await FG.sample(prompt, { cache: false, onText: ({ text }) => { const g = $("#exg", el); if (g) g.innerHTML = FG.aiFormat(text.replace(/^\s*verdict:.*$/im, "")); } });
+          const m = /verdict:\s*\**\s*(nailed|partial|missed)/i.exec(r.text || ""); const rating = m ? { missed: 0, partial: 1, nailed: 2 }[m[1].toLowerCase()] : 1;
+          out.innerHTML = '<div class="why"><span class="pill exv exv' + rating + '">' + ["Missed", "Partial", "Nailed it"][rating] + "</span>" + FG.aiFormat(String(r.text || "").replace(/^\s*verdict:.*$/im, "")) + "</div>";
+          if (rating === 2 || tries >= 2) finish(rating);
+          else { if (!(i + "r" in rec.first)) rec.first[i] = 0; out.insertAdjacentHTML("beforeend", '<div class="pfb info">Revise your answer above, then check it again. After a second try you will see the model answer.</div>'); }
+        } catch (err) { out.innerHTML = '<div class="msg info">Claude could not check this right now, so use the checklist instead.</div>'; checklist(); }
+      };
+      $("#exchk", el).addEventListener("click", () => { const ans = ta.value.trim(); if (resolved) return; if (ans.length < 15) { fb.innerHTML = '<div class="pfb info">Write a sentence or two first. Saying it in your own words is how you find out what you know.</div>'; return; } fb.innerHTML = ""; tries++; if (FG.sample) grade(ans); else checklist(); });
+      if (s.hints) $("#exhint", el).addEventListener("click", () => { if (hi >= s.hints.length) return; fb.innerHTML = '<div class="pfb info"><span class="phint"><b>Hint ' + (hi + 1) + ".</b> " + md(s.hints[hi]) + "</span></div>"; hi++; if (hi >= s.hints.length) $("#exhint", el).disabled = true; });
+      $("#exshow", el).addEventListener("click", () => { if (resolved) return; tries = Math.max(tries, 1); $("#exshow", el).disabled = true; finish(0); });
+      if (resolved) { ta.readOnly = true; $("#exchk", el).disabled = true; $("#exshow", el).disabled = true; out.innerHTML = modelHTML(); }
     } else if (s.t === "task" && rec.first[i + "r"]) { fb.innerHTML = '<div class="pfb ok"><b>Done.</b> ' + md(s.why || "") + "</div>"; }
     $("#pprev", el).addEventListener("click", () => { i--; save(); show(); window.scrollTo(0, 0); });
     nextB.addEventListener("click", () => {
@@ -192,4 +235,46 @@ FG.playSteps = (el, spec) => {
   };
   show();
 };
+
+// ---------------- review queue for missed lesson questions ----------------
+// A gradable lesson step missed on the first try (or rated partial) is queued and comes back on a spaced schedule.
+const REVIEW_DAYS = [1, 3, 7, 16, 35];
+const DAY_MS = 86400000;
+FG.reviewAdd = (lesson, step) => {
+  const st = FG.S(); st.lreview = st.lreview || {};
+  const key = lesson + ":" + step;
+  st.lreview[key] = { l: lesson, s: step, box: 1, due: Date.now() + DAY_MS, added: (st.lreview[key] || {}).added || Date.now() };
+  FG.save();
+};
+FG.reviewItems = (all) => {
+  const st = FG.S(); const now = Date.now();
+  return Object.entries(st.lreview || {}).filter(([, r]) => {
+    const l = (FG.lessons || []).find((x) => x.id === r.l);
+    return l && l.steps[r.s] && (all || r.due <= now);
+  }).sort((a, b) => a[1].due - b[1].due);
+};
+FG.renderReview = (el) => {
+  const all = /[?&]all=1/.test(location.hash) || FG.reviewAll;
+  FG.reviewAll = false;
+  const items = FG.reviewItems(all).slice(0, 12);
+  const waiting = FG.reviewItems(true).length;
+  if (!items.length) {
+    el.innerHTML = '<div class="wrap"><div class="crumb"><a href="#practice">Practice</a></div><h1>Missed lesson questions</h1><p class="lead">' + (waiting ? waiting + (waiting === 1 ? " question is" : " questions are") + " waiting, but none is due yet. Questions come back 1, 3, 7, 16 and 35 days apart as you get them right." : "Nothing to review. When you miss a lesson question on the first try, it lands here and comes back the next day.") + '</p><div class="row">' + (waiting ? '<button class="btn pri" id="revall">Review them now anyway</button>' : "") + '<a class="btn" href="#lessons">Go to lessons</a></div></div>';
+    const b = $("#revall", el); if (b) b.addEventListener("click", () => { FG.reviewAll = true; FG.renderReview(el); });
+    return;
+  }
+  const steps = items.map(([, r]) => { const l = FG.lessons.find((x) => x.id === r.l); const s = l.steps[r.s]; return Object.assign({}, s, { h: s.h || "From: " + l.title }); });
+  const st = FG.S(); st.reviewRuns = {};
+  FG.playSteps(el, {
+    id: "run", store: "reviewRuns", kicker: "Review · " + items.length + (items.length === 1 ? " question" : " questions"), title: "Missed lesson questions", steps, back: "#practice", backLabel: "Practice",
+    doneText: "Questions you got right move further out. Missed ones come back tomorrow.",
+    onResult: (k, ok) => {
+      const s2 = FG.S(); const [key, r] = items[k]; if (!s2.lreview || !s2.lreview[key]) return;
+      if (ok) { r.box += 1; if (r.box > REVIEW_DAYS.length) delete s2.lreview[key]; else s2.lreview[key] = Object.assign(r, { due: Date.now() + REVIEW_DAYS[r.box - 1] * DAY_MS }); }
+      else s2.lreview[key] = Object.assign(r, { box: 1, due: Date.now() + DAY_MS });
+      FG.save();
+    },
+  });
+};
+(FG.routes = FG.routes || {})["review-missed"] = FG.renderReview;
 }
