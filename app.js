@@ -23,7 +23,7 @@ FG.toast = (msg) => { const t = $("#toast"); t.textContent = msg; t.classList.ad
 
 // ---------------- progress store (local + per-person db) ----------------
 const KEY = "fg-progress-v1";
-const blank = () => ({ read: {}, labChecks: {}, quiz: {}, cards: {}, sql: {}, py: {}, last: null, lastTs: 0, days: {}, lessons: {}, cases: {}, iv: {}, ivDraft: {}, star: {} });
+const blank = () => ({ read: {}, labChecks: {}, quiz: {}, cards: {}, sql: {}, py: {}, last: null, lastTs: 0, days: {}, lessons: {}, cases: {}, iv: {}, ivDraft: {}, star: {}, guides: {} });
 let S = blank();
 try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) {}
 FG.S = () => S;
@@ -41,6 +41,8 @@ function mergeIn(o) {
   for (const k of Object.keys(o.iv || {})) { const a = S.iv[k], b = o.iv[k]; if (!a || (b.ts || 0) > (a.ts || 0)) S.iv[k] = b; }
   for (const k of Object.keys(o.star || {})) if (!S.star[k] || !Object.values(S.star[k]).join("").trim()) S.star[k] = o.star[k];
   for (const k of Object.keys(o.ivDraft || {})) if (!S.ivDraft[k]) S.ivDraft[k] = o.ivDraft[k];
+  S.guides = S.guides || {};
+  for (const k of Object.keys(o.guides || {})) { const a = S.guides[k], b = o.guides[k]; if (!a || (b.updated || 0) > (a.updated || 0)) S.guides[k] = b; }
   if ((o.lastTs || 0) > S.lastTs) { S.last = o.last; S.lastTs = o.lastTs; }
 }
 async function pushRemote() {
@@ -168,6 +170,7 @@ function buildIndex() {
   (FG.cases || []).forEach((c) => { const t = c.blurb + " " + c.tag + " " + c.tables.join(" ") + " " + stepText(c.steps); IDX.push({ id: "case-" + c.id, part: "case", title: "Case: " + c.title, lt: ("case " + c.title + " " + c.tag).toLowerCase(), text: t, low: t.toLowerCase() }); });
   (FG.ivBank || []).forEach((q) => { const t = plain(q.q) + " " + q.a.map(plain).join(" "); IDX.push({ id: "iv-q-" + q.id, part: "iv", title: "Interview: " + plain(q.q).slice(0, 80), lt: plain(q.q).toLowerCase(), text: t, low: t.toLowerCase() }); });
 }
+FG.searchIndex = () => IDX;
 function search(q) {
   const terms = q.toLowerCase().split(/\s+/).filter((t) => t.length > 1);
   if (!terms.length) return [];
@@ -413,6 +416,8 @@ function route() {
   drawer.hidden = true;
   if (!h || h === "home") { setTab("home"); renderHome(); window.scrollTo(0, 0); }
   else if (h === "learn") { setTab("learn"); renderLearnIndex(); window.scrollTo(0, 0); }
+  else if (h === "guide") { setTab("guide"); FG.GM.renderIndex(view); window.scrollTo(0, 0); }
+  else if (h.startsWith("guide-")) { setTab("guide"); FG.GM.render(view, h.slice(6)); window.scrollTo(0, 0); }
   else if (PART_META[h]) { setTab("learn"); renderPart(h); window.scrollTo(0, 0); }
   else if (SEC[h]) { setTab("learn"); renderSection(h); }
   else if (["start","build","layers","scale"].includes(h)) { setTab("labs"); FG.routes[h](view); window.scrollTo(0, 0); }

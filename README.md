@@ -4,9 +4,24 @@
 
 Two delivery vans each have 30 miles to cover. One driver has 5 stops and the other has 15. Would you give them the same arrival time?
 
-Data Field Guide teaches you to turn questions like this into calculations you can check. Read a row, decide which facts matter, and see how a different choice changes the answer. The guide runs in your browser, with **36 interactive labs**, **10 simulated datasets** and **131 lessons** in SQL, Python, Excel, statistics, machine learning and agentic AI.
+Data Field Guide teaches you to turn questions like this into calculations you can check. Read a row, decide which facts matter, and see how a different choice changes the answer. The guide runs in your browser, with **36 interactive labs**, **10 simulated datasets** and **132 lessons** in SQL, Python, Excel, statistics, machine learning and agentic AI.
 
-[Start from zero](https://twheeler1442.github.io/data-science-ref/#lesson-b-data-basics) · [Choose a question](https://twheeler1442.github.io/data-science-ref/#start) · [Bring a spreadsheet](https://twheeler1442.github.io/data-science-ref/#build) · [Learn agentic AI](https://twheeler1442.github.io/data-science-ref/#agents) · [Find a lab](LABS.md) · [Browse the reference](https://twheeler1442.github.io/data-science-ref/#learn)
+[Ask a question](https://twheeler1442.github.io/data-science-ref/#guide) · [Start from zero](https://twheeler1442.github.io/data-science-ref/#lesson-b-data-basics) · [Choose a question](https://twheeler1442.github.io/data-science-ref/#start) · [Bring a spreadsheet](https://twheeler1442.github.io/data-science-ref/#build) · [Learn agentic AI](https://twheeler1442.github.io/data-science-ref/#agents) · [Find a lab](LABS.md) · [Browse the reference](https://twheeler1442.github.io/data-science-ref/#learn)
+
+## Start from your own question
+
+Type the question you actually have into **[Guide me](https://twheeler1442.github.io/data-science-ref/#guide)** (also on the home page): "Which customers will cancel in the next 90 days?", "Did the reminder email increase orders?", "Why did conversion drop last month?", "What is a p-value?". The guide turns it into the path a careful data scientist would follow, one step at a time.
+
+| Your question is about | The path |
+|---|---|
+| Predicting a yes/no outcome | frame, one row per unit, quality, explore, an honest split, a baseline, leak-free features, candidate models, evaluation at the business cutoff, trying to break the result, an interval, one look at the test set, the decision, monitoring |
+| Predicting a number or forecasting | the same discipline with error in real units, rolling-origin backtests and naive baselines |
+| Whether a change worked | hypothesis and metric first, sample size, randomization check, the comparison with an interval, guarding against false wins |
+| Why something changed | confirm the number, decompose by segment and mix, competing explanations, causal designs |
+| Segments, anomalies, SQL, cleaning data, agents | their own paths |
+| What a concept means | the best-matching reference, lab, lesson and case on the site, then explain it back |
+
+Every step says what to do, why, and why not the obvious alternative, links the lessons and labs that teach it, and ends with a quick check. A missed check is explained and listed for review; progress is saved per question. The guide reads your question's own outcome, row and time window into the steps ("one row per customer", "will cancel within 90 days"), and you can re-route a question it misread. When Claude is available on the page, it adds a note applying each step to your exact question and names the biggest trap, and each step gets its own coach. The planner is plain rules (`guide-me.js`, `FG.GM.plan`), so it works offline and is tested: `tests/guide.test.cjs` checks how 18 sample questions are routed and that every step and check is complete, and `tests/guide-browser.cjs` checks that every linked page exists.
 
 ## Follow one delivery through a neural network
 

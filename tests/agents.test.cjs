@@ -73,3 +73,12 @@ test("new text has no em dashes and dated facts carry a date", () => {
   for (const id of ["ag-tools-protocols", "ag-frameworks", "ag-hosting"]) assert.match(sectionText(id), /December 2026/);
   assert.match(part.intro.join(" "), /December 2026/);
 });
+
+test("checking AI-generated analysis: every quoted number recomputes", () => {
+  close(num("a-check-ai", "counted per customer").ans, (120 / 600) * 100, 0.05);
+  close(num("a-check-ai", "How many times higher").ans, (120 / 600) / (450 / 7200), 0.05);
+  const text = JSON.stringify(lesson("a-check-ai"));
+  assert.ok(text.includes("525 / 1,500 = 35%") && Math.round((525 / 1500) * 100) === 35);
+  assert.ok(text.includes("About 2 false positives") && 40 * 0.05 === 2);
+  assert.ok(!text.includes("—"));
+});

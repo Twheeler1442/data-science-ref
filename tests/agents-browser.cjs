@@ -29,7 +29,7 @@ async function main() {
     // The track is listed and every step of every lesson opens.
     await goto("lessons");
     await p.click('#ltr [data-v="agents"]');
-    assert.equal(await p.locator(".lrow").count(), 12);
+    assert.equal(await p.locator(".lrow").count(), 13);
     const ids = await p.evaluate(() => FG.lessons.filter((l) => l.track === "agents").map((l) => [l.id, l.steps.length]));
     for (const [id, n] of ids) for (let k = 0; k < n; k++) { await at(id, k); await p.waitForSelector(".pstep"); }
     assert.deepEqual(errors, []);

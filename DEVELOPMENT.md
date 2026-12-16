@@ -59,6 +59,7 @@ node tests/walkthroughs.cjs
 node tests/dataset-browser.cjs
 node tests/basics-browser.cjs
 node tests/agents-browser.cjs
+node tests/guide-browser.cjs
 ```
 
 Set `GUIDE_URL` to test a different server or `CHROMIUM_PATH` to use an existing Chromium executable.
@@ -68,9 +69,10 @@ Set `GUIDE_URL` to test a different server or `CHROMIUM_PATH` to use an existing
 - **Walkthroughs** exercises the detailed examples, including the controls they change.
 - **Dataset** covers pasted data, file import, transformations, network diagrams and downloaded predictions.
 - **Agents** opens every Agentic AI step, then checks the topology switcher, the agent-loop stepper, the reference part, the quiz topic and phone-width layout.
+- **Guide** asks from the home page, checks that every link in every guided path opens a real page, answers a check wrong then right, reloads to confirm saved progress, re-routes a question and builds concept paths from on-topic content only.
 - **Basics** opens every Zero to Model step, then checks per-choice feedback, hints, both kinds of free-text grading, the review queue, the scaling comparison and phone-width layout.
 
-`tests/agents.test.cjs` checks the Agentic AI arithmetic, links and dated facts. `tests/basics.test.cjs` recomputes every number the Zero to Model track quotes and checks it against the lesson text and the reference table.
+`tests/agents.test.cjs` checks the Agentic AI arithmetic, links and dated facts, including every number in the lesson on checking AI-generated analysis. `tests/guide.test.cjs` checks the Guide me planner. CI (`.github/workflows/tests.yml`) runs the Node tests and all seven browser suites on every push. `tests/basics.test.cjs` recomputes every number the Zero to Model track quotes and checks it against the lesson text and the reference table.
 
 ## Check the published guide
 

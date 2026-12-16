@@ -1,0 +1,28 @@
+name: tests
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Node tests (arithmetic, SQL, planner, lesson numbers)
+        run: node --test tests/*.test.cjs
+      - name: Install Playwright
+        run: |
+          npm install --no-save --package-lock=false playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Browser suites
+        run: |
+          python3 -m http.server 8000 >/tmp/server.log 2>&1 &
+          sleep 2
+          for t in browser coach-browser walkthroughs dataset-browser basics-browser agents-browser guide-browser; do
+            echo "::group::$t"; node tests/$t.cjs || exit 1; echo "::endgroup::"
+          done

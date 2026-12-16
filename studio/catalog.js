@@ -192,6 +192,7 @@
       <div class="exp-home-copy"><div class="exp-kicker">Data Field Guide</div>
       <h1>How does a model <em>make a prediction?</em></h1>
       <p class="lede">Start with a row of data. Write a query to find the facts you need, test an idea with statistics or follow a number through a neural network.</p>
+      ${F.GM ? F.GM.askBoxHTML(true) : ""}
       <div class="row"><a class="btn gold" href="#start">Start with a question →</a>
       <a class="btn ghost" href="#labs">Explore ${F.labs.length} labs →</a>
       <a class="btn ghost" href="#build">Build from data</a>
