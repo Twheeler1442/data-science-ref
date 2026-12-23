@@ -18,12 +18,19 @@ async function main() {
     const bad = await page.evaluate(() => Object.entries(FG.GM.stages).flatMap(([k, s]) => s.links.filter((id) => !FG.GM.linkExists(id)).map((id) => k + " -> " + id)));
     assert.deepEqual(bad, []);
 
+    // The URL changes before the hashchange handler replaces the previous view.
+    // Both the home page and the guide have an h1, so wait for guide-specific UI.
+    const waitForQuestion = async (question) => {
+      await page.waitForURL(/#guide-g/);
+      await page.locator("#view .gm-steps").waitFor({ state: "visible" });
+      assert.equal((await page.textContent("#view h1")).trim(), question);
+    };
+
     // ask from the home page
     const q = "Which customers will cancel in the next 90 days?";
     await page.fill(".exp-home .gm-ask textarea", q);
     await page.click(".exp-home .gm-ask button[type=submit]");
-    await page.waitForFunction(() => location.hash.startsWith("#guide-g"));
-    assert.equal((await page.textContent("#view h1")).trim(), q);
+    await waitForQuestion(q);
     assert.equal(await page.locator(".gm-steps li").count(), 14);
     assert.match(await page.textContent(".gm-stage"), /one customer/);
     assert.match(await page.textContent(".gm-stage .gm-check"), /will cancel within 90 days/);
@@ -57,13 +64,13 @@ async function main() {
     await page.evaluate(() => (location.hash = "guide"));
     await page.waitForSelector(".gm-ex");
     await page.click('[data-gm-ex="What is a p-value?"]');
-    await page.waitForFunction(() => location.hash.startsWith("#guide-g") && document.querySelector(".gm-steps"));
+    await waitForQuestion("What is a p-value?");
     const concept = await page.evaluate(() => [...document.querySelectorAll(".gm-steps li")].map((li) => li.textContent));
     assert.ok(concept.length >= 4, concept.join(" | "));
     assert.match(concept.join(" "), /p-value|t-test|hypothesis/i);
     const href = await page.getAttribute(".gm-stage .gm-links a", "href");
     await page.click(".gm-stage .gm-links a");
-    await page.waitForFunction((h) => location.hash === h && document.querySelector("#view h1"), href);
+    await page.waitForFunction((h) => location.hash === h && !document.querySelector(".gm-steps") && document.querySelector("#view h1"), href);
 
     // concept paths come from on-topic content only: whole-word matching keeps "RAG" out of "average"
     const paths = await page.evaluate(() => Object.fromEntries(["What is a VLOOKUP?", "What is RAG?", "What is a window function?"].map((q) => {
