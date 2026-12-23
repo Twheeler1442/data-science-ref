@@ -2,9 +2,11 @@
 
 [![Open Full Guide](assets/open-full-guide.svg)](https://twheeler1442.github.io/data-science-ref/)
 
-Two delivery vans each have 30 miles to cover. One driver has 5 stops and the other has 15. Would you give them the same arrival time?
+Data Field Guide is a browser-based data science and machine learning platform. Run SQL and Python, compare models on the same validation data, or import a CSV and trace a prediction through a neural network. The [model map](https://twheeler1442.github.io/data-science-ref/#model-map) connects **79 methods** to worked examples and knowledge checks.
 
-Data Field Guide teaches you to turn questions like this into calculations you can check. Read a row, decide which facts matter, and see how a different choice changes the answer. The guide runs in your browser, with **36 interactive labs**, **10 simulated datasets** and **132 lessons** in SQL, Python, Excel, statistics, machine learning and agentic AI.
+The **7 tracks** cover Zero to Model, SQL, Python, Excel, statistics, machine learning and agentic AI. They contain **132 lessons** with **814 steps**, including **73 auto-graded SQL exercises**. Practice with **36 labs**, **10 simulated datasets**, **8 case studies** and **6 visual ML experiments**. The visual experiments are counted separately from the labs.
+
+GitHub Pages serves the app without an application server. The question planner uses rules to select a learning path. Claude tutoring, rubric-based grading and mock interviews are optional features available when a host provides the Claude integration.
 
 [Ask a question](https://twheeler1442.github.io/data-science-ref/#guide) · [Start from zero](https://twheeler1442.github.io/data-science-ref/#lesson-b-data-basics) · [Choose a question](https://twheeler1442.github.io/data-science-ref/#start) · [Bring a spreadsheet](https://twheeler1442.github.io/data-science-ref/#build) · [Learn agentic AI](https://twheeler1442.github.io/data-science-ref/#agents) · [Find a lab](LABS.md) · [Browse the reference](https://twheeler1442.github.io/data-science-ref/#learn)
 
@@ -54,11 +56,11 @@ The extra column might help, or the model might already get everything it needs 
 | Judging a model | What the known answers are for, the confusion matrix, overfitting as a gap, precision vs recall by job |
 | Capstone | Predicting college athletes: target, snapshot, relative age, the race decision, metrics and model order |
 
-Wrong multiple-choice answers explain why that choice is wrong, and number questions give a hint after each miss. Each module ends with an "explain it in your own words" question. In a Claude session, Claude grades your answer against a checklist and asks a follow-up question. Anywhere else, you check your answer against the checklist yourself. Questions you miss come back in [Practice](https://twheeler1442.github.io/data-science-ref/#review-missed) the next day.
+Wrong multiple-choice answers explain why that choice is wrong, and number questions give a hint after each miss. Each module ends with an "explain it in your own words" question. When a host supplies the Claude integration, Claude grades your answer against a checklist and asks a follow-up question. Anywhere else, you check your answer against the checklist yourself. Questions you miss come back in [Practice](https://twheeler1442.github.io/data-science-ref/#review-missed) the next day.
 
 ## Agentic AI
 
-[Part VI of the reference](https://twheeler1442.github.io/data-science-ref/#agents) and a 12-lesson track cover agents from the first tool call to a swarm:
+[Part VI of the reference](https://twheeler1442.github.io/data-science-ref/#agents) and a 13-lesson track cover agents from the first tool call to a swarm:
 
 | Topic | What it covers |
 |---|---|
@@ -68,6 +70,7 @@ Wrong multiple-choice answers explain why that choice is wrong, and number quest
 | Memory and context | Compaction, notes, subagents, checkpoints and durable state |
 | Multi-agent systems | Supervisor, hierarchical, swarm, pipeline, fan-out and group chat designs, and how to build a swarm step by step |
 | Frameworks and hosting | Claude Agent SDK, OpenAI Agents SDK, Google ADK, LangGraph, CrewAI, Microsoft Agent Framework; your own containers vs managed platforms |
+| Checking AI-generated analysis | Verify generated SQL, challenge unsupported conclusions and reproduce calculations before using a result. |
 | Building, testing, securing | A ten-step setup with a minimal agent loop, pass@k vs pass^k, trajectory checks, tracing, the OWASP agentic risks and least agency |
 
 Product names, versions and prices were checked in December 2026 and are dated in the guide, because agent tooling changes every few months.

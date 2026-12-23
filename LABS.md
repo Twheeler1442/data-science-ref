@@ -6,6 +6,10 @@ The first 22 labs share a choice of ten simulated datasets. On a phone, open **D
 
 Looking for a place to enter your own data? [Open the dataset builder](https://twheeler1442.github.io/data-science-ref/#build) to paste spreadsheet cells or import a CSV.
 
+## Model map
+
+[Explore 79 methods across 17 branches](https://twheeler1442.github.io/data-science-ref/#model-map). Each method has a worked question and a reference link. Selected methods also link to a related lab, lesson or visual experiment.
+
 ## Visual ML
 
 [Filter the six experiments by difficulty](https://twheeler1442.github.io/data-science-ref/#visual) or open a specific question below. These are separate from the 36 labs.

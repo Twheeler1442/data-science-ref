@@ -37,6 +37,26 @@ async function main() {
       FG.labs.map(({ id, part, guided, blurb, intro }) => ({ id, part, guided, blurb, intro })),
     );
     assert.equal(labs.length, 36);
+    // Keep public curriculum counts in sync with the loaded course.
+    const counts = await page.evaluate(() => ({
+      tracks: new Set(FG.lessons.map(l => l.track)).size,
+      lessons: FG.lessons.length,
+      steps: FG.lessons.flatMap(l => l.steps).length,
+      "auto-graded SQL exercises": FG.lessons.flatMap(l => l.steps).filter(s => s.t === "sql").length,
+      labs: FG.labs.length,
+      "case studies": FG.cases.length,
+      "visual ML experiments": FG.visuals.length,
+      methods: FG.modelMap.length
+    }));
+    const readme = readFileSync(join(__dirname, "..", "README.md"), "utf8");
+    for (const [label, total] of Object.entries(counts)) {
+      assert.ok(readme.includes("**" + total + " " + label + "**"), "README count for " + label);
+    }
+    assert.ok(readme.includes("a " + await page.evaluate(() => FG.CURRICULUM.agents.length) + "-lesson track"));
+    for (const name of ["lessons", "labs", "methods"]) {
+      const expected = counts[name] + " " + name;
+      assert.ok((await page.getAttribute('meta[name="description"]', "content")).includes(expected));
+    }
     const directory = readFileSync(join(__dirname, "..", "LABS.md"), "utf8");
     const links = [...directory.matchAll(/\/#lab-([\w-]+)\) — (.+)/g)];
     assert.deepEqual(links.map((m) => m[1]).sort(), labs.map((l) => l.id).sort());
