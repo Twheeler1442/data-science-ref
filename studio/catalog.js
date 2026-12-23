@@ -90,8 +90,8 @@
   function card(lab) {
     const checked = F.S().labChecks[lab.id];
     return `<a class="tile exp-card" href="#lab-${lab.id}">
-      <div class="thumb">${lab.thumb}</div><div class="exp-spread"><span class="exp-kicker">${L.groups[lab.part]}</span>
-      ${checked ? `<span class="exp-done">✓ Done</span>` : ""}</div><h3>${esc(lab.title)}</h3><p>${esc(lab.blurb)}</p></a>`;
+      <h3>${esc(lab.title)}</h3><div class="thumb">${lab.thumb}</div><div class="exp-spread"><span class="exp-kicker">${L.groups[lab.part]}</span>
+      ${checked ? `<span class="exp-done">✓ Done</span>` : ""}</div><p>${esc(lab.blurb)}</p></a>`;
   }
   const featured = () =>
     ["welch", "sql-features", "ridge", "network-builder"].map((id) => L.labs.find((l) => l.id === id));
@@ -189,15 +189,10 @@
     const { total, read, cont, nl, ld, cd, L: lessons, CS: cases } = summary;
     const done = checked();
     view.innerHTML = `<section class="hero exp-home"><div class="wrap">
-      <div class="exp-home-copy"><div class="exp-kicker">Data Field Guide</div>
+      <div class="exp-home-copy"><div class="exp-kicker">Interactive field guide</div>
       <h1>How does a model <em>make a prediction?</em></h1>
       <p class="lede">Start with a row of data. Write a query to find the facts you need, test an idea with statistics or follow a number through a neural network.</p>
       ${F.GM ? F.GM.askBoxHTML(true) : ""}
-      <div class="row"><a class="btn gold" href="#start">Start with a question →</a>
-      <a class="btn ghost" href="#labs">Explore ${F.labs.length} labs →</a>
-      <a class="btn ghost" href="#visual">Visual ML →</a>
-      <a class="btn ghost" href="#build">Build from data</a>
-      ${nl ? `<a class="btn ghost" href="#lesson-${nl.id}">${ld ? "Continue lessons" : "Start learning"}</a>` : ""}</div>
       <div class="herostats">${[
         [ld, lessons.length, "lessons", "lessons"],
         [done, L.labs.length, "guided labs", "labs"],
@@ -206,7 +201,14 @@
       ]
         .map(([d, n, k, id]) => `<a href="#${id}"><b>${d}/${n}</b><span>${k}</span></a>`)
         .join("")}</div></div>
-      <div class="exp-home-demo"></div></div></section>
+      <div class="exp-home-demo"></div>
+      <nav class="home-links" aria-label="Explore the guide">
+        <a href="#start">Choose a question</a>
+        <a href="#labs">Browse ${F.labs.length} labs</a>
+        <a href="#visual">Visual ML</a>
+        <a href="#build">Build from data</a>
+        ${nl ? `<a href="#lesson-${nl.id}">${ld ? "Continue lessons" : "Start learning"}</a>` : ""}
+      </nav></div></section>
       <div class="wrap exp-body">
       <div class="section-band"><div class="exp-spread"><h2>Featured labs</h2><a href="#labs">See all ${F.labs.length} →</a></div></div>
       <div class="cards">${featured().map(card).join("")}</div>

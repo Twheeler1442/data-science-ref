@@ -1,11 +1,11 @@
 (() => {
   const F=window.FG, M=F.visualMath;
-  const colors=["#56dcc5","#ffbf64","#bcafff","#ff899a"];
+  const colors=["var(--plot0)","var(--plot1)","var(--plot2)","var(--plot4)"];
   const fmt=(x,d=2)=>Number(x.toFixed(d)).toString();
   const pct=x=>fmt(100*x,1)+"%";
-  const line=(x,y,a,b,i,extra="")=>`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="${colors[i]||"#395171"}" stroke-width="${i==null?1:2}" ${extra}/>`;
-  const dot=(x,y,i=0,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${colors[i]}" stroke="#11243e" stroke-width="1.5"/>`;
-  const label=(x,y,t,i,anchor="middle")=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${colors[i]||"#c8d7eb"}">${t}</text>`;
+  const line=(x,y,a,b,i,extra="")=>`<line x1="${x}" y1="${y}" x2="${a}" y2="${b}" stroke="${colors[i]||"var(--line)"}" stroke-width="${i==null?1:2}" ${extra}/>`;
+  const dot=(x,y,i=0,r=5)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${colors[i]}" stroke="var(--bg)" stroke-width="1.5"/>`;
+  const label=(x,y,t,i,anchor="middle")=>`<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${colors[i]||"var(--muted)"}">${t}</text>`;
   const range=n=>Array.from({length:n},(_,i)=>i);
   const grid=range(5).map(i=>line(40,26+i*48,456,26+i*48)).join("");
   const routes=[[1,18],[2,25],[3,22],[4,32],[5,36],[6,34],[7,43],[8,48]];
@@ -29,7 +29,7 @@
           rows.map(([a,b],i)=>line(X(a),Y(b),X(a),Y(fit.predict(a)),1)+dot(X(a),Y(b),i===8?1:0,i===8?8:5)).join("");
         return [chart,"Dashed line · first 8 routes   /   Solid line · all 9",[
           ["Minutes at 3 stops",fmt(fit.predict(3))],["Min per stop",fmt(fit.slope)],["MSE (min²)",fmt(fit.mse)]],
-          `The original estimate at three stops was ${fmt(base.predict(3))} minutes. Route 9 changes it by ${fmt(fit.predict(3)-base.predict(3))} minutes. The gold gaps measure errors in time.`,
+          `The original estimate at three stops was ${fmt(base.predict(3))} minutes. Route 9 changes it by ${fmt(fit.predict(3)-base.predict(3))} minutes. The orange gaps measure errors in time.`,
           `Prediction = intercept + slope × stops. The slope divides the sum of centered cross-products by the sum of squared deviations in stops. The intercept makes the line pass through the two means.<br>Route 9 → ${fmt(fit.intercept)} + (${fmt(fit.slope)} × ${n}) ≈ ${fmt(fit.predict(n))} min. Its squared error contributes ${fmt((y-fit.predict(n))**2/9)} min² to the mean. Check whether an extreme trip was recorded correctly before excluding it.`];
       },
       quiz:["Which route has more leverage on the slope?","One near the mean stop count","One far from the mean stop count",1,"Leverage depends on the input position. A high-leverage point on the original line can still leave the fit unchanged."]
@@ -37,7 +37,7 @@
     {
       id:"optimizers",title:"Optimizer race",level:"Intermediate",lesson:"gradient-descent",lab:"gradient-descent",
       lead:"How do gradient descent, momentum and Adam approach the same minimum?",
-      try:"Set the learning rate to 2 and step forward. Track the teal weight as it crosses zero.",
+      try:"Set the learning rate to 2 and step forward. Track the blue weight as it crosses zero.",
       controls:[["Learning rate",.05,2,.05,.45],["Training step",0,40,1,10]], step:1,
       draw([rate,t]){
         const history=M.race(rate,t), last=history[t], X=i=>40+i*10.4,Y=w=>122-w*21;
@@ -95,7 +95,7 @@
     {
       id:"projection",title:"PCA reconstruction",level:"Intermediate",lesson:"ml-pca",lab:"segments",
       lead:"How much of a two-dimensional pattern survives when you keep just one number per row?",
-      try:"Rotate the axis until the gold reconstruction errors shrink. Compare your angle with the optimal direction.",
+      try:"Rotate the axis until the orange reconstruction errors shrink. Compare your angle with the optimal direction.",
       controls:[["Axis angle (°)",-90,90,1,0]],
       draw([angle]){
         const r=M.project(cloud,angle), X=x=>240+24*x,Y=y=>130-24*y;
@@ -106,7 +106,7 @@
             const [a,b]=r.projected[i];
             return line(X(x),Y(y),X(a),Y(b),1)+dot(X(x),Y(y),0,6)+dot(X(a),Y(b),2,4);
           }).join("");
-        return [chart,"Teal · original   /   Violet · reconstructed   /   Gold · error",
+        return [chart,"Blue · original   /   Violet · reconstructed   /   Orange · error",
           [["Variance kept",pct(r.fraction)],["Squared loss",fmt(r.lost)],["Best angle",fmt(r.best,1)+"°"]],
           `Row 1 starts at (4, 2). Store one score, ${fmt(r.dots[0])}, then recover (${r.projected[0].map(x=>fmt(x)).join(", ")}). You lose the perpendicular part of the original point.`,
           `The points already have mean zero. Take the unit direction u = (cos θ, sin θ). Row 1 scores 4 × ${fmt(Math.cos(t),3)} + 2 × ${fmt(Math.sin(t),3)} ≈ ${fmt(r.dots[0])}. Multiply the score by u to reconstruct the row.<br>Divide the sum of squared scores by the sum of squared distances from the origin. The direction maximizing this ratio is the leading eigenvector of the covariance matrix. Rescaling one column can rotate that direction.`];
@@ -125,7 +125,7 @@
           weights.map((w,i)=>{
             const y=77+i*65;
             return label(30,y,["river","bank","money"][i],i,"start")+label(140,y,"["+keys[i]+"]")+
-              `<rect x="189" y="${y-14}" width="150" height="16" rx="4" fill="#304761"/><rect x="189" y="${y-14}" width="${150*w}" height="16" rx="4" fill="${colors[i]}"/>`+label(373,y,pct(w),i)+label(440,y,values[i]);
+              `<rect x="189" y="${y-14}" width="150" height="16" rx="4" fill="var(--surface2)"/><rect x="189" y="${y-14}" width="${150*w}" height="16" rx="4" fill="${colors[i]}"/>`+label(373,y,pct(w),i)+label(440,y,values[i]);
           }).join("");
         return [chart,"One illustrative head with hand-picked vectors and scalar values.",
           [["River score",fmt(scores[0])],["Bank weight",pct(weights[1])],["Output",fmt(output,3)]],
@@ -151,8 +151,8 @@
       const matches=topics.filter(item=>(!level.selectedIndex||level.value===item.level)&&
         search.value.trim().toLowerCase().split(/\s+/).every(term=>item.text.toLowerCase().includes(term)));
       view.querySelector(".vx-list").innerHTML=matches.map(item=>
-        `<a class="vx-card" href="#visual-${item.id}"><div class="vx-plot" aria-hidden="true">${plot(item.draw(defaults(item))[0],item.title)}</div>
-        <div><small>${item.level}</small><h2>${item.title} ↗</h2><p>${item.lead}</p></div></a>`).join("")||"<p>No matches. Clear the search or select All levels.</p>";
+        `<a class="vx-card" href="#visual-${item.id}"><h2>${item.title}</h2><div class="vx-plot" aria-hidden="true">${plot(item.draw(defaults(item))[0],item.title)}</div>
+        <p>${item.lead}</p><footer><small>${item.level}</small><span>Open experiment →</span></footer></a>`).join("")||"<p>No matches. Clear the search or select All levels.</p>";
     }
     search.oninput=level.onchange=filter;
     filter();

@@ -1,0 +1,109 @@
+/* Shared reading and plotting surfaces. Follow the system theme. */
+:root {
+  --ink: light-dark(#192e3b,#e6f0f4);
+  --muted: light-dark(#506471,#aec1cc);
+  --surface: light-dark(#f5f8f9,#152531);
+  --surface2: light-dark(#e9f0f3,#203441);
+  --line: light-dark(#d6e0e4,#324754);
+  --bg: light-dark(#fff,#0e1b24);
+  --navy: #12485b;
+  --navlink: light-dark(#145470,#94d7f4);
+  --steel: light-dark(#385965,#acc6d1);
+  --gold: light-dark(#ec963d,#ffb463);
+  --golddk: light-dark(#99470a,#ffb463);
+  --plot0: light-dark(#1876b0,#72c4fa);
+  --plot1: light-dark(#ce6414,#ffab5d);
+  --plot2: light-dark(#7255b1,#bcafff);
+  --plot3: light-dark(#078275,#64d9be);
+  --book: Georgia, "Times New Roman", serif;
+  --paper-shadow: 0 2px 4px #12334506, 0 6px 20px #12334509;
+}
+#view h1, .section-band h2, .exp-home-demo h2, .exp-card h3, .vx-card h2 {
+  font-family: var(--book);
+  letter-spacing: -.025em;
+  line-height: 1.13;
+}
+.top {background:var(--bg); color:var(--ink); border-bottom:1px solid var(--line); gap:14px}
+.top a.brand {color:var(--ink); font: bold 19px var(--book); letter-spacing:-.035em}
+.brand .mark {background:var(--navy); border-radius:7px; width:35px; height:35px; flex:none}
+.top .searchbox {background:var(--surface); border-color:var(--line)}
+.top .searchbox:focus-within {border-color:var(--plot0); background:var(--bg)}
+.top .searchbox > svg {stroke:var(--muted)}
+.top .searchbox input {color:var(--ink)}
+.top .searchbox input::placeholder, .top .searchbox kbd {color:var(--muted); border-color:var(--line)}
+.top .tabs a {color:var(--muted); padding:8px clamp(6px,.8vw,13px); font-size:14px; white-space:nowrap}
+.top .tabs a:hover, .top .tabs a.on {background:var(--surface2); color:var(--navlink)}
+.bottombar a.on {color:var(--navlink)}
+.btn.pri, .gm-row .btn.gold, .exp-home-copy .gm-row .btn.gold {
+  background:var(--navy); border-color:var(--navy); color:white; justify-content:center;
+}
+.btn.pri:hover, .gm-row .btn.gold:hover {background:#1a6077}
+input[type=range], .vx-knobs input[type=range] {accent-color:var(--plot0)}
+/* Home spread */
+.hero.exp-home {background:var(--surface); color:var(--ink)}
+.exp-home .wrap {padding-block:clamp(24px,3vw,44px) 0; gap:28px 5%}
+.exp-home-copy .exp-kicker {color:var(--navlink); display:flex; align-items:center; gap:10px}
+.exp-home-copy .exp-kicker::before {content:""; width:28px; height:3px; background:var(--gold)}
+#view .exp-home h1 {color:var(--ink); font-size:clamp(36px,4.1vw,56px); margin:13px 0; line-height:1.04; text-wrap:balance}
+.exp-home h1 em {font-style:italic; color:var(--navlink)}
+.exp-home-copy .lede {color:var(--muted); font-size:16px; margin:0 0 20px; max-width:52ch}
+.exp-home .gm-ask label {font-size:14px}
+.exp-home .gm-ask textarea {background:var(--bg); line-height:1.4}
+.exp-home .gm-ask {margin:0}
+.exp-home-demo,.vx-card,.tile.exp-card,.vx-figure {
+  border-radius:9px; border:1px solid var(--line); background:var(--bg); box-shadow:var(--paper-shadow)
+}
+.exp-home-demo {gap:9px; padding:18px 22px}
+.exp-home-demo h2 {font-size:22px}
+.exp-home-demo .exp-spread:last-child {border-top:1px solid var(--line); padding-top:12px}
+.exp-home-plot svg {max-height:230px}
+.exp-home-copy .herostats {border-color:var(--line); margin-top:20px; padding-top:15px}
+.exp-home-copy .herostats b {font-size:18px; color:var(--ink); font-variant-numeric:tabular-nums}
+.exp-home-copy .herostats span {color:var(--muted); font-size:12px}
+.home-links {grid-column:1/-1; display:flex; justify-content:space-between; gap:6px 16px; flex-wrap:wrap; padding-block:12px; border-top:1px solid var(--line)}
+.home-links a {font-size:14px; font-weight:600; text-decoration:none; color:var(--navlink); padding:8px 0}
+.home-links a:hover {text-decoration:underline}
+.home-links a::after {content:" →"; color:var(--golddk)}
+/* Figure captions and chart plates */
+.tile.exp-card,.vx-card {display:flex; flex-direction:column; gap:0; padding:0; color:var(--ink)}
+.exp-card h3,.vx-card h2 {
+  padding:15px 14px; margin:0; font-size:20px; text-align:center; background:var(--surface); border-bottom:1px solid var(--line)
+}
+.exp-card .thumb {height:142px; background:var(--bg);}
+.exp-card .exp-spread {padding:14px 16px 0}
+.exp-card p,.vx-card p {margin:0; padding:8px 16px 16px; color:var(--muted); line-height:1.5}
+.tile.exp-card:hover,.vx-card:hover {border-color:var(--plot0); box-shadow:0 5px 18px #153e5314}
+.vx-plot {background:var(--bg); color:var(--muted)}
+.vx-plot svg text {font-weight:500}
+.vx-card .vx-plot {border-bottom:1px solid var(--line); padding:12px}
+.vx-card footer {display:flex; align-items:center; justify-content:space-between; margin-top:auto; border-top:1px solid var(--line); padding:12px 16px; color:var(--navlink); font-size:14px; font-weight:600}
+.vx-card p {padding-top:15px}
+.vx-stats {background:var(--surface); border-top:1px solid var(--line)}
+.vx-knobs,.vx-check {border-radius:9px}
+.vx-figure .vx-plot {padding:15px}
+@media(max-width:1050px) {
+  .top {gap:10px}
+  .top .tabs a {padding-inline:6px; font-size:13px}
+  .top .bname {display:none}
+}
+@media(max-width:900px) {
+  .exp-home .wrap {grid-template-columns:minmax(0,1fr); gap:20px}
+  .exp-home-copy .lede, .exp-home .gm-ask {max-width:none}
+  .exp-home-copy .herostats {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .top .searchbox {max-width:none}
+}
+@media(max-width:640px) {
+  .home-links {display:grid; grid-template-columns:1fr 1fr; gap:0 12px; padding-block:8px}
+  .home-links a {display:flex; align-items:center; min-height:44px; gap:4px; font-size:13px}
+  .exp-home-demo {padding:15px}
+  .exp-home-demo h2 {font-size:20px}
+  .exp-home-copy .herostats b {font-size:16px}
+  .exp-home-copy .herostats span {font-size:11px}
+  .exp-home .gm-ask textarea {min-height:68px}
+  .vx-figure .vx-plot {padding:8px}
+  .exp-home-demo .exp-spread a {font-size:13px}
+  .exp-home-score {font-size:14px}
+}
+@media(max-width:365px) {
+  .exp-home-copy .herostats {grid-template-columns:1fr 1fr}
+}

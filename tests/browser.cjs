@@ -185,7 +185,13 @@ async function main() {
     for (const width of [1366, 390]) {
       await page.setViewportSize({ width, height: 844 });
       await page.emulateMedia({ colorScheme: width === 390 ? "dark" : "light" });
-      await goto("visual");
+      await goto("home");
+      assert.equal(await page.locator(".home-links a").count(), 5);
+      assert.ok(await page.locator(".exp-home-demo svg").first().isVisible());
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Home overflow");
+      await page.locator('.home-links a[href="#visual"]').click();
+      await page.waitForSelector(".vx-card footer");
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Gallery overflow");
       assert.equal(await page.locator(".vx-card").count(), 6);
       await page.locator(".vx-tools select").selectOption("Advanced");
       assert.equal(await page.locator(".vx-card").count(), 1);
