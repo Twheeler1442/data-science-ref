@@ -141,7 +141,7 @@
   }
   const defaults=topic=>topic.controls.map(c=>c.at(-1));
   function directory(view){
-    view.innerHTML=`<div class="wrap vx"><a href="#labs">← All labs</a>
+    view.innerHTML=`<div class="wrap vx"><a href="#labs">← All labs</a> · <a href="#model-map">Explore the model map →</a>
       <h1>Visual ML</h1><p class="vx-lead">Change a model, follow the numbers and test your intuition. Each experiment starts with a small dataset you can check by hand.</p>
       <div class="vx-tools"><input type="search" aria-label="Search visual experiments" placeholder="Search topics or methods…">
       <select aria-label="Difficulty"><option>All levels</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>

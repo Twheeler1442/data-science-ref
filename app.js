@@ -164,6 +164,11 @@ function buildIndex() {
   IDX.push({id:"start",part:"lab",title:"Start with a question",lt:"start with a question",text:"Match a question about your data to a method that can answer it.",low:"beginner first start goals question teach me choose model inputs add variables"});
   IDX.push({id:"scale",part:"lab",title:"Learn normalization",lt:"learn normalization",text:"See where one value falls between the minimum and maximum or how far it sits from the average.",low:"normalization standardization scale variance z scores inputs features"});
   IDX.push({id:"build", part:"lab", title:"From dataset to model",lt:"from dataset to model",text:"Paste spreadsheet rows, build a formula and test whether the new column helps a model predict.",low:"dataset csv select features variables input layer layers neural network feature engineering scaling one hot leakage target calculate"});
+  IDX.push({id:"model-map",part:"lab",title:"Machine learning model map",lt:"machine learning model map",text:"Explore model families, algorithms and worked examples.",low:"machine learning algorithms model map"});
+  for (const m of FG.modelMap || []) {
+    const text = [m.family, m.task, m.idea].join(" · ");
+    IDX.push({id:"model-"+m.id,part:"lab",title:"Model map: "+m.name,lt:("model map "+m.name).toLowerCase(),text,low:text.toLowerCase()});
+  }
   IDX.push({id:"visual",part:"lab",title:"Visual ML",lt:"visual ml",text:"Interactive machine learning experiments",low:"visual experiments machine learning"});
   (FG.visuals || []).forEach(item => IDX.push({
     id:"visual-"+item.id, part:"lab", title:"Visual ML: "+item.title,
@@ -265,7 +270,7 @@ function renderPart(pid) {
   const p = C.parts.find((x) => x.id === pid);
   const labs = FG.labs.filter((l) => l.part === pid || (pid === "ml" && l.part === "nn"));
   learnShell(pid, '<div class="crumb"><button class="btn sm menubtn">Contents</button><a href="#learn">Reference</a></div><div class="partintro"><div class="pkick">Part ' + PART_META[pid].tag + "</div><h1>" + esc(p.title) + '</h1><p class="lead">' + esc(p.subtitle) + "</p>" + p.intro.map((t) => "<p>" + md(t) + "</p>").join("") +
-    '<div class="row"><a class="btn pri" href="#' + p.sections[0].id + '">Start reading</a><a class="btn" href="#quiz" data-quizpart="' + pid + '">Quiz this part</a></div></div>' +
+    '<div class="row"><a class="btn pri" href="#' + p.sections[0].id + '">Start reading</a>' + (pid === "ml" ? '<a class="btn" href="#model-map">Interactive model map</a>' : '') + '<a class="btn" href="#quiz" data-quizpart="' + pid + '">Quiz this part</a></div></div>' +
     '<h2 style="margin-top:30px">Sections</h2><div class="seclist">' + p.sections.map((s, i) => '<a href="#' + s.id + '" class="' + (S.read[s.id] ? "read" : "") + '"><span class="n">' + String(i + 1).padStart(2, "0") + "</span><span>" + esc(s.title) + (s.summary ? '<small class="section-summary">' + esc(s.summary) + "</small>" : "") + "</span></a>").join("") + "</div>" +
     (labs.length ? '<h2 style="margin-top:30px">Labs for this part</h2><div class="cards">' + labs.map(labTile).join("") + "</div>" : ""));
   $$("[data-quizpart]", view).forEach((a) => a.addEventListener("click", () => (FG.quizPreset = { part: a.dataset.quizpart })));
@@ -425,6 +430,7 @@ function route() {
   else if (h === "learn") { setTab("learn"); renderLearnIndex(); window.scrollTo(0, 0); }
   else if (h === "guide") { setTab("guide"); FG.GM.renderIndex(view); window.scrollTo(0, 0); }
   else if (h.startsWith("guide-")) { setTab("guide"); FG.GM.render(view, h.slice(6)); window.scrollTo(0, 0); }
+  else if (h.startsWith("model-") && FG.routes[h]) { setTab("learn"); FG.routes[h](view); window.scrollTo(0, 0); }
   else if (PART_META[h]) { setTab("learn"); renderPart(h); window.scrollTo(0, 0); }
   else if (SEC[h]) { setTab("learn"); renderSection(h); }
   else if (["start","build","layers","scale","visual"].includes(h) || (h.startsWith("visual-") && FG.routes[h])) { setTab("labs"); FG.routes[h](view); window.scrollTo(0, 0); }
@@ -444,7 +450,7 @@ function route() {
   const lab = h.startsWith("lab-") && FG.labs.find(l => l.id === h.slice(4));
   const lesson = h.startsWith("lesson-") && FG.lessons.find(l => l.id === h.slice(7));
   const example = h.startsWith("case-") && FG.cases.find(c => c.id === h.slice(5));
-  const pageLead = $(".partintro .lead, .labhead p, .learn-start > p, .exp-banner p, .ds-lead, .vx-lead", view);
+  const pageLead = $(".partintro .lead, .labhead p, .learn-start > p, .exp-banner p, .ds-lead, .vx-lead, .mm-lead", view);
   description.content = lab?.blurb || lesson?.blurb || example?.blurb || SEC[h]?.summary || pageLead?.textContent.trim() || siteDescription;
   view.focus({ preventScroll: true });
 }

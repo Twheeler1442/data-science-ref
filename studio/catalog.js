@@ -104,7 +104,7 @@
       <p>Choose one of ${L.labs.length} guided labs to work with a dataset, or try a quick simulation to see how one decision changes a chart, query or formula.</p></div>
       <div><b>${checked()} / ${L.labs.length} guided labs complete</b>
       ${next ? `<a class="btn pri sm" href="#lab-${next.id}">${checked() ? "Continue" : "Start"} · ${esc(next.title)} →</a>` : ""}</div></div>
-      <div class="teach-actions"><a href="#start" class="btn pri">Start with a question →</a><a class="btn" href="#scale">Learn normalization</a><a class="btn" href="#visual">Visual ML · 6 experiments →</a></div>
+      <div class="teach-actions"><a href="#start" class="btn pri">Start with a question →</a><a class="btn" href="#scale">Learn normalization</a><a class="btn" href="#model-map">Model map</a><a class="btn" href="#visual">Visual ML · 6 experiments →</a></div>
       <a href="#build" class="ds-banner"><strong>From dataset to model →</strong><span>Have a spreadsheet? Select the answer column, turn a pair of measurements into an input and test the result on rows the model hasn’t seen.</span></a>
       <div class="exp-spread exp-filter"><div class="row">${Object.entries(topics)
         .map(([k, name]) => `<button data-group="${k}" aria-pressed="${k === "all"}">${name}</button>`)
@@ -205,6 +205,7 @@
       <nav class="home-links" aria-label="Explore the guide">
         <a href="#start">Choose a question</a>
         <a href="#labs">Browse ${F.labs.length} labs</a>
+        <a href="#model-map">Model map</a>
         <a href="#visual">Visual ML</a>
         <a href="#build">Build from data</a>
         ${nl ? `<a href="#lesson-${nl.id}">${ld ? "Continue lessons" : "Start learning"}</a>` : ""}

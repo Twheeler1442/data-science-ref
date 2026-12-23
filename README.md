@@ -8,6 +8,10 @@ Data Field Guide teaches you to turn questions like this into calculations you c
 
 [Ask a question](https://twheeler1442.github.io/data-science-ref/#guide) · [Start from zero](https://twheeler1442.github.io/data-science-ref/#lesson-b-data-basics) · [Choose a question](https://twheeler1442.github.io/data-science-ref/#start) · [Bring a spreadsheet](https://twheeler1442.github.io/data-science-ref/#build) · [Learn agentic AI](https://twheeler1442.github.io/data-science-ref/#agents) · [Find a lab](LABS.md) · [Browse the reference](https://twheeler1442.github.io/data-science-ref/#learn)
 
+## [Interactive model map](https://twheeler1442.github.io/data-science-ref/#model-map)
+
+Explore 79 methods across 17 branches. Start with the four learning families, then browse neural architectures and applications. Expand a family, select a method and answer its worked question. Each method has a shareable link, such as [Q-learning](https://twheeler1442.github.io/data-science-ref/#model-q). The map keeps your checks until you reload the page.
+
 ## Explore [Visual ML](https://twheeler1442.github.io/data-science-ref/#visual)
 
 Six short experiments pair live charts with worked calculations. Try [the optimizer race](https://twheeler1442.github.io/data-science-ref/#visual-optimizers) at a learning rate of 2. Step through the updates and see why a moving weight can leave the loss unchanged. Each experiment includes a quick check, a related lesson and a practice lab. The controls and checks reset when you leave.

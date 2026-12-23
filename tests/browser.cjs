@@ -186,9 +186,47 @@ async function main() {
       await page.setViewportSize({ width, height: 844 });
       await page.emulateMedia({ colorScheme: width === 390 ? "dark" : "light" });
       await goto("home");
-      assert.equal(await page.locator(".home-links a").count(), 5);
+      assert.equal(await page.locator(".home-links a").count(), 6);
       assert.ok(await page.locator(".exp-home-demo svg").first().isVisible());
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Home overflow");
+      await page.locator('.home-links a[href="#model-map"]').click();
+      await page.waitForSelector(".mm-family");
+      assert.equal(await page.locator(".mm-family").count(), 6);
+      await page.locator(".mm-family button").first().click();
+      await page.locator(".mm-leaf").first().waitFor();
+      await page.locator("[data-expand]").click();
+      assert.equal(await page.locator(".mm-task[open]").count(), 17);
+      assert.equal(await page.locator(".mm-leaf:visible").count(), 79);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Map overflow");
+      const problems = await page.evaluate(() => {
+        const failures = [];
+        for (const m of FG.modelMap) {
+          const id = "model-" + m.id;
+          const target = document.createElement("div");
+          FG.routes[id](target);
+          const options = [...target.querySelectorAll(".mm-options button")];
+          const related = !m.lab || FG.routes[m.lab] || FG.labs.some(l => "lab-"+l.id === m.lab) ||
+            FG.lessons.some(l => "lesson-"+l.id === m.lab);
+          if (!FG.SEC[m.ref] || !related || !FG.GM.linkExists(id) ||
+              target.querySelector("h1").textContent !== m.name || options.length !== 2 ||
+              !options.some(b => b.textContent === m.answer) || !m.why) failures.push(id);
+        }
+        return failures;
+      });
+      assert.deepEqual(problems, []);
+      await page.fill(".mm-tools input","Q-learning");
+      assert.equal(await page.locator(".mm-leaf").count(), 1);
+      await page.click(".mm-leaf");
+      await page.waitForSelector(".mm-example");
+      await page.getByRole("button",{name:"6",exact:true}).click();
+      await page.waitForSelector(".mm-options [data-result=no]");
+      await page.getByRole("button",{name:"5",exact:true}).click();
+      await page.waitForSelector(".mm-options [data-result=yes]");
+      await page.locator(".mm-head a").first().click();
+      await page.waitForSelector(".mm-leaf");
+      assert.match(await page.locator(".mm-leaf").first().innerText(), /✓ Q-learning/);
+      await page.click("[data-reset]");
+      await goto("home");
       await page.locator('.home-links a[href="#visual"]').click();
       await page.waitForSelector(".vx-card footer");
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "Gallery overflow");
