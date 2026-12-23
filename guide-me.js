@@ -561,14 +561,16 @@ function stagesOf(g) {
 }
 
 // ---------------- rendering ----------------
+const visualTitle = id => id === "visual" ? "Visual ML" : FG.visuals?.find(x => "visual-" + x.id === id)?.title;
 const linkLabel = (id) => {
+  if (visualTitle(id)) return ["Visual ML", visualTitle(id)];
   if (FG.SEC && FG.SEC[id]) return ["Read", FG.SEC[id].title];
   if (id.startsWith("lesson-")) { const l = (FG.lessons || []).find((x) => x.id === id.slice(7)); return ["Lesson", l ? l.title : id]; }
   if (id.startsWith("lab-")) { const l = (FG.labs || []).find((x) => x.id === id.slice(4)); return ["Lab", l ? l.title : id]; }
   if (id.startsWith("case-")) { const c = (FG.cases || []).find((x) => x.id === id.slice(5)); return ["Case", c ? c.title : id]; }
   return ({ start: ["Lab", "Start with a question"], build: ["Lab", "From dataset to model"], scale: ["Lab", "Learn normalization"], interview: ["Practice", "Interview prep"] })[id] || ["Open", id];
 };
-GM.linkExists = (id) => !!((FG.SEC && FG.SEC[id]) || (id.startsWith("lesson-") && (FG.lessons || []).some((x) => x.id === id.slice(7))) || (id.startsWith("lab-") && (FG.labs || []).some((x) => x.id === id.slice(4))) || (id.startsWith("case-") && (FG.cases || []).some((x) => x.id === id.slice(5))) || ["start", "build", "scale", "interview"].includes(id));
+GM.linkExists = (id) => !!(visualTitle(id) || (FG.SEC && FG.SEC[id]) || (id.startsWith("lesson-") && (FG.lessons || []).some((x) => x.id === id.slice(7))) || (id.startsWith("lab-") && (FG.labs || []).some((x) => x.id === id.slice(4))) || (id.startsWith("case-") && (FG.cases || []).some((x) => x.id === id.slice(5))) || ["start", "build", "scale", "interview"].includes(id));
 const linksHTML = (ids) => '<div class="gm-links">' + ids.filter(GM.linkExists).map((id) => { const [k, t] = linkLabel(id); return '<a href="#' + esc(id) + '"><span>' + esc(k) + "</span>" + esc(t) + "</a>"; }).join("") + "</div>";
 
 const EXAMPLES = [

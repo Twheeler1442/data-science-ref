@@ -164,6 +164,11 @@ function buildIndex() {
   IDX.push({id:"start",part:"lab",title:"Start with a question",lt:"start with a question",text:"Match a question about your data to a method that can answer it.",low:"beginner first start goals question teach me choose model inputs add variables"});
   IDX.push({id:"scale",part:"lab",title:"Learn normalization",lt:"learn normalization",text:"See where one value falls between the minimum and maximum or how far it sits from the average.",low:"normalization standardization scale variance z scores inputs features"});
   IDX.push({id:"build", part:"lab", title:"From dataset to model",lt:"from dataset to model",text:"Paste spreadsheet rows, build a formula and test whether the new column helps a model predict.",low:"dataset csv select features variables input layer layers neural network feature engineering scaling one hot leakage target calculate"});
+  IDX.push({id:"visual",part:"lab",title:"Visual ML",lt:"visual ml",text:"Interactive machine learning experiments",low:"visual experiments machine learning"});
+  (FG.visuals || []).forEach(item => IDX.push({
+    id:"visual-"+item.id, part:"lab", title:"Visual ML: "+item.title,
+    lt:("visual ml "+item.title).toLowerCase(), text:item.text, low:item.text.toLowerCase()
+  }));
   FG.labs.forEach((l) => IDX.push({ id: "lab-" + l.id, part: "lab", title: "Lab: " + l.title, lt: ("lab " + l.title).toLowerCase(), text: l.blurb, low: [l.blurb, l.intro, l.keywords].join(" ").toLowerCase() }));
   const stepText = (steps) => steps.map((s) => [s.h, ...(Array.isArray(s.body) ? s.body : [s.body || ""]), s.q, ...(s.choices || []), s.why].filter(Boolean).map(plain).join(" ")).join(" \u2022 ");
   (FG.lessons || []).forEach((l) => { const t = l.blurb + " " + stepText(l.steps); IDX.push({ id: "lesson-" + l.id, part: "lesson", title: "Lesson: " + l.title, lt: ("lesson " + l.title).toLowerCase(), text: t, low: t.toLowerCase() }); });
@@ -412,7 +417,9 @@ const siteDescription = description.content;
 function route() {
   if (!C) return;
   FG.studio?.dispose?.();
-  const h = decodeURIComponent(location.hash.slice(1));
+  let h;
+  try { h = decodeURIComponent(location.hash.slice(1)); } catch { h = "home"; }
+  if (Object.hasOwn(Object.prototype, h)) h = "home";
   drawer.hidden = true;
   if (!h || h === "home") { setTab("home"); renderHome(); window.scrollTo(0, 0); }
   else if (h === "learn") { setTab("learn"); renderLearnIndex(); window.scrollTo(0, 0); }
@@ -420,7 +427,7 @@ function route() {
   else if (h.startsWith("guide-")) { setTab("guide"); FG.GM.render(view, h.slice(6)); window.scrollTo(0, 0); }
   else if (PART_META[h]) { setTab("learn"); renderPart(h); window.scrollTo(0, 0); }
   else if (SEC[h]) { setTab("learn"); renderSection(h); }
-  else if (["start","build","layers","scale"].includes(h)) { setTab("labs"); FG.routes[h](view); window.scrollTo(0, 0); }
+  else if (["start","build","layers","scale","visual"].includes(h) || (h.startsWith("visual-") && FG.routes[h])) { setTab("labs"); FG.routes[h](view); window.scrollTo(0, 0); }
   else if (h === "labs") { setTab("labs"); renderLabs(); window.scrollTo(0, 0); }
   else if (h.startsWith("lab-")) { setTab("labs"); renderLab(h.slice(4)); }
   else if (h === "progress") { setTab("progress"); renderProgress(); window.scrollTo(0, 0); }
@@ -437,7 +444,7 @@ function route() {
   const lab = h.startsWith("lab-") && FG.labs.find(l => l.id === h.slice(4));
   const lesson = h.startsWith("lesson-") && FG.lessons.find(l => l.id === h.slice(7));
   const example = h.startsWith("case-") && FG.cases.find(c => c.id === h.slice(5));
-  const pageLead = $(".partintro .lead, .labhead p, .learn-start > p, .exp-banner p, .ds-lead", view);
+  const pageLead = $(".partintro .lead, .labhead p, .learn-start > p, .exp-banner p, .ds-lead, .vx-lead", view);
   description.content = lab?.blurb || lesson?.blurb || example?.blurb || SEC[h]?.summary || pageLead?.textContent.trim() || siteDescription;
   view.focus({ preventScroll: true });
 }

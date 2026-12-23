@@ -8,6 +8,10 @@ Data Field Guide teaches you to turn questions like this into calculations you c
 
 [Ask a question](https://twheeler1442.github.io/data-science-ref/#guide) · [Start from zero](https://twheeler1442.github.io/data-science-ref/#lesson-b-data-basics) · [Choose a question](https://twheeler1442.github.io/data-science-ref/#start) · [Bring a spreadsheet](https://twheeler1442.github.io/data-science-ref/#build) · [Learn agentic AI](https://twheeler1442.github.io/data-science-ref/#agents) · [Find a lab](LABS.md) · [Browse the reference](https://twheeler1442.github.io/data-science-ref/#learn)
 
+## Explore [Visual ML](https://twheeler1442.github.io/data-science-ref/#visual)
+
+Six short experiments pair live charts with worked calculations. Try [the optimizer race](https://twheeler1442.github.io/data-science-ref/#visual-optimizers) at a learning rate of 2. Step through the updates and see why a moving weight can leave the loss unchanged. Each experiment includes a quick check, a related lesson and a practice lab. The controls and checks reset when you leave.
+
 ## Start from your own question
 
 Type the question you actually have into **[Guide me](https://twheeler1442.github.io/data-science-ref/#guide)** (also on the home page): "Which customers will cancel in the next 90 days?", "Did the reminder email increase orders?", "Why did conversion drop last month?", "What is a p-value?". The guide turns it into the path a careful data scientist would follow, one step at a time.

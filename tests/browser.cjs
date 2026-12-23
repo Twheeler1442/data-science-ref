@@ -185,6 +185,28 @@ async function main() {
     for (const width of [1366, 390]) {
       await page.setViewportSize({ width, height: 844 });
       await page.emulateMedia({ colorScheme: width === 390 ? "dark" : "light" });
+      await goto("visual");
+      assert.equal(await page.locator(".vx-card").count(), 6);
+      await page.locator(".vx-tools select").selectOption("Advanced");
+      assert.equal(await page.locator(".vx-card").count(), 1);
+      const topics = await page.evaluate(() => FG.visuals.map(v => {
+        if (!FG.lessons.some(l => l.id === v.lesson) || !FG.labs.some(l => l.id === v.lab))
+          throw Error("Missing related material for " + v.id);
+        return v.id;
+      }));
+      for (const id of topics) {
+        await goto("visual-" + id);
+        const stats = page.locator(".vx-stats");
+        const before = await stats.innerText();
+        await page.locator(".vx-knobs input").first().press("End");
+        assert.notEqual(await stats.innerText(), before, id);
+        await page.locator(".vx-check button").first().click();
+        assert.ok(await page.locator(".vx-check [role=status]").innerText());
+        await page.locator(".vx-reset").click();
+        assert.equal(await stats.innerText(), before);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), id);
+        assert.doesNotMatch(await page.locator(".vx").innerText(), /NaN|Infinity|undefined/);
+      }
       for (const lab of labs) {
         await goto("lab-" + lab.id);
         assert.equal(await page.locator("#labroot").count(), 1, lab.id);

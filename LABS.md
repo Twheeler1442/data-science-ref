@@ -6,6 +6,17 @@ The first 22 labs share a choice of ten simulated datasets. On a phone, open **D
 
 Looking for a place to enter your own data? [Open the dataset builder](https://twheeler1442.github.io/data-science-ref/#build) to paste spreadsheet cells or import a CSV.
 
+## Visual ML
+
+[Filter the six experiments by difficulty](https://twheeler1442.github.io/data-science-ref/#visual) or open a specific question below. These are separate from the 36 labs.
+
+- [Regression](https://twheeler1442.github.io/data-science-ref/#visual-influence) · How does one delivery influence the entire line?
+- [Optimization](https://twheeler1442.github.io/data-science-ref/#visual-optimizers) · When does a step overshoot the target?
+- [Classification](https://twheeler1442.github.io/data-science-ref/#visual-cost) · What does a missed cancellation cost?
+- [K-means](https://twheeler1442.github.io/data-science-ref/#visual-seeds) · Can two initializations converge differently?
+- [PCA](https://twheeler1442.github.io/data-science-ref/#visual-projection) · What gets lost when a row becomes one number?
+- [Attention](https://twheeler1442.github.io/data-science-ref/#visual-attention) · How does a query change the mixture of values?
+
 ## Statistics
 
 - [Variance and z-scores](https://twheeler1442.github.io/data-science-ref/#lab-variance) — Try exam scores. Add four standard deviations to one score and see what happens to the mean and spread. Treat the altered score as a mathematical experiment.

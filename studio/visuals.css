@@ -1,0 +1,48 @@
+.vx{padding-block:28px 64px;max-width:1140px}
+.vx h1{font-size:clamp(30px,4vw,46px);line-height:1.1;margin:20px 0 8px;letter-spacing:-.035em}
+.vx h2{font-size:21px;line-height:1.25;margin:0 0 10px}
+.vx p{line-height:1.6;margin:6px 0 16px}
+.vx .vx-lead{font-size:18px;color:var(--muted);max-width:78ch;margin-bottom:24px}
+.vx-top,.vx-tools{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.vx small{color:var(--golddk);font-weight:600;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.vx-tools input,.vx select{font:inherit;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:11px}
+.vx-tools input{flex:1 1 240px}
+.vx-list,.vx-stage,.vx-notes{display:grid;gap:22px;margin:22px 0;grid-template-columns:1.72fr 1fr}
+.vx-list{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.vx-card,.vx-figure,.vx-check,.vx-knobs{border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.vx-card,.vx-card:hover{color:var(--ink);text-decoration:none}
+.vx-card:hover{border-color:var(--gold);box-shadow:0 5px 20px #152a4815}
+.vx-card>div+div,.vx-knobs,.vx-check{padding:22px}
+.vx-card h2{margin-top:8px}
+.vx-card p,.vx-knobs p{font-size:15px;color:var(--muted);margin-bottom:0}
+.vx-plot{background:#11243e;color:#dae7ff;text-align:center;font-size:13px;padding:12px}
+.vx-plot svg{width:100%;display:block;max-height:335px;font:15px Inter,sans-serif}
+.vx-plot svg text{font:inherit}
+.vx-figure{display:flex;flex-direction:column}
+.vx-figure .vx-plot{flex:1;display:grid;align-content:center;gap:8px}
+.vx-stats{display:flex;padding-block:17px;text-align:center;font-size:13px;color:var(--muted)}
+.vx-stats div{flex:1;padding-inline:4px}
+.vx-stats div+div{border-left:1px solid var(--line)}
+.vx-stats strong{display:block;color:var(--ink);font-size:clamp(16px,2vw,23px);font-variant-numeric:tabular-nums}
+.vx-knobs,.vx-check{background:var(--surface)}
+.vx-knobs label{display:block;font-size:14px;font-weight:600;margin:18px 0}
+.vx-knobs output{float:right;color:var(--golddk)}
+.vx-knobs input,.vx-knobs select{display:block;width:100%;margin:6px 0;accent-color:var(--navy2);min-height:26px}
+.vx-check{align-self:start}
+.vx-check h2{font-size:18px;margin-top:8px}
+.vx-check button{font:inherit;background:var(--bg);border:1px solid var(--line);border-radius:8px;width:100%;text-align:left;padding:11px;color:var(--ink);margin-top:7px;cursor:pointer}
+.vx-check button:hover{border-color:var(--gold)}
+.vx-check [data-result=yes]{background:var(--greenbg);color:var(--green)}
+.vx-check [data-result=no]{background:var(--redbg);color:var(--red)}
+.vx-check p:empty{margin:0}
+.vx summary{font-weight:600;cursor:pointer}
+.vx-math{border-left:3px solid var(--gold);padding-left:15px}
+.vx-math br{display:block;content:"";margin-bottom:10px}
+.vx-notes+.vx-top{border-top:1px solid var(--line);padding:22px 0}
+@media(max-width:780px){
+  .vx-stage,.vx-notes{grid-template-columns:1fr;gap:14px}
+  .vx-plot{padding:6px;font-size:12px}
+  .vx-knobs,.vx-check{padding:16px}
+  .vx-knobs label{margin:12px 0}
+  .vx-top{font-size:14px}
+}

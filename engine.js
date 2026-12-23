@@ -111,7 +111,8 @@ ML.twoProp = (x1, n1, x2, n2) => { const p1 = x1 / n1, p2 = x2 / n2, pp = (x1 + 
 // spec: { id, store: 'lessons'|'cases', kicker, title, steps, back, backLabel }
 FG.playSteps = (el, spec) => {
   const experiments = spec.store === "lessons" ? FG.studio.labs.filter(l => l.lesson === spec.id) : [];
-  const labLinks = experiments.map(l => '<a class="btn sm" href="#lab-' + l.id + '">Lab · ' + esc(l.title) + '</a>').join("");
+  const visual = spec.store === "lessons" && FG.visuals?.find(item => item.lesson === spec.id);
+  const labLinks = (visual ? '<a class="btn sm" href="#visual-' + visual.id + '">Visual ML · ' + esc(visual.title) + '</a>' : '') + experiments.map(l => '<a class="btn sm" href="#lab-' + l.id + '">Lab · ' + esc(l.title) + '</a>').join("");
   const st = FG.S(); st[spec.store] = st[spec.store] || {};
   const rec = st[spec.store][spec.id] || { step: 0, first: {} };
   let i = Math.min(rec.step || 0, spec.steps.length - 1);
